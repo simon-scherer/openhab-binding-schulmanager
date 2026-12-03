@@ -13,7 +13,6 @@
 package org.openhab.binding.schulmanager.internal.api;
 
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,9 +55,7 @@ import com.google.gson.JsonPrimitive;
  *
  * Login flow (ported from the MIT licensed Home Assistant integration by MrIcemanLE):
  * <ol>
- * <li>POST /api/get-salt</li>
- * <li>PBKDF2-SHA512 of the password with that salt</li>
- * <li>POST /api/login, answers with a JWT, or with requireTOTP/requireTwoFactorEmailCode, or with
+ * <li>POST /api/login with e-mail and password, answers with a JWT, or with requireTOTP/requireTwoFactorEmailCode, or with
  * multipleAccounts for accounts at several schools</li>
  * <li>Accounts with two-factor authentication log in once with the code as "mobile app" and get a userDevice,
  * which afterwards logs in via /api/login-with-user-device without password and code</li>
@@ -74,7 +71,6 @@ public class SchulmanagerClient {
 
     public static final String DEFAULT_BASE_URL = "https://login.schulmanager-online.de";
     private static final String LOGIN_PATH = "/api/login";
-    private static final String GET_SALT_PATH = "/api/get-salt";
     private static final String DEVICE_LOGIN_PATH = "/api/login-with-user-device";
     private static final String DELETE_DEVICE_PATH = "/api/delete-user-device";
     private static final String CALLS_PATH = "/api/calls";
@@ -188,17 +184,11 @@ public class SchulmanagerClient {
     }
 
     private void loginWithPassword() throws SchulmanagerException {
-        String salt = fetchSalt();
-        String hash;
-        try {
-            hash = Pbkdf2.hashHex(password, salt);
-        } catch (GeneralSecurityException e) {
-            throw new SchulmanagerException("Password hashing failed", e);
-        }
+        // Since December 2026 the web application sends the password directly (over HTTPS); the former
+        // /api/get-salt step with a PBKDF2 hash was removed by Schulmanager and answers 404
         JsonObject body = new JsonObject();
         body.addProperty("emailOrUsername", username);
         body.addProperty("password", password);
-        body.addProperty("hash", hash);
         String code = twoFactorCode;
         // Only a mobile app login returns a device; without a code this would add a device on every login
         body.addProperty("mobileApp", code != null);
@@ -240,22 +230,6 @@ public class SchulmanagerClient {
         }
     }
 
-    private String fetchSalt() throws SchulmanagerException {
-        JsonObject body = new JsonObject();
-        body.addProperty("emailOrUsername", username);
-        body.add("userId", json(userId));
-        body.add("institutionId", json(institutionId));
-        Response resp = post(base + GET_SALT_PATH, body, false);
-        try {
-            JsonElement el = JsonParser.parseString(resp.body());
-            if (el.isJsonPrimitive()) {
-                return el.getAsString();
-            }
-        } catch (RuntimeException e) {
-            // handled below
-        }
-        throw new SchulmanagerException("Cannot load the salt: HTTP " + resp.status());
-    }
 
     private void applyLoginResponse(JsonObject data) {
         token = str(data, "jwt");
