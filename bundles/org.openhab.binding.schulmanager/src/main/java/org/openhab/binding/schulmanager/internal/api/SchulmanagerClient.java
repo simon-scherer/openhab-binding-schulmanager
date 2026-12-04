@@ -55,7 +55,8 @@ import com.google.gson.JsonPrimitive;
  *
  * Login flow (ported from the MIT licensed Home Assistant integration by MrIcemanLE):
  * <ol>
- * <li>POST /api/login with e-mail and password, answers with a JWT, or with requireTOTP/requireTwoFactorEmailCode, or with
+ * <li>POST /api/login with e-mail and password, answers with a JWT, or with requireTOTP/requireTwoFactorEmailCode, or
+ * with
  * multipleAccounts for accounts at several schools</li>
  * <li>Accounts with two-factor authentication log in once with the code as "mobile app" and get a userDevice,
  * which afterwards logs in via /api/login-with-user-device without password and code</li>
@@ -229,7 +230,6 @@ public class SchulmanagerClient {
             }
         }
     }
-
 
     private void applyLoginResponse(JsonObject data) {
         token = str(data, "jwt");
