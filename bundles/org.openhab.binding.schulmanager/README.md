@@ -39,7 +39,7 @@ Use this ID as `studentId` of the `student` thing.
 | `scheduleWeeks`     | integer | Weeks of timetable: current week plus following weeks (1–3); on weekends one more week is loaded                                                               | 2          | no       | no       |
 | `teacherDisplay`    | text    | How teachers are shown: `lastname`, `name` (first and last name) or `abbreviation`                                                                              | `lastname` | no       | no       |
 | `subjectDisplay`    | text    | How subjects are shown: `name` (e.g. Geographie) or `abbreviation` (e.g. Geo)                                                                                   | `name`     | no       | no       |
-| `subjectNames`      | text    | Custom name per subject, e.g. `Ev=Religion, Swd=Sport`. The key is the abbreviation or the official name. Overrides `subjectDisplay`.                        | N/A        | no       | no       |
+| `subjectNames`      | text    | Custom name per subject or course, e.g. `Ev=Religion, Swd=Sport, WU Klettern=Klettern`. The key is the abbreviation, the official name or the course name. Overrides `subjectDisplay`. | N/A        | no       | no       |
 | `lettersLoadUnread` | boolean | Also load the text of parent letters that are still unread (see below)                                                                                          | `false`    | no       | yes      |
 | `examDaysAhead`     | integer | Days ahead for exams, tests and school events (7–365)                                                                                                           | 180        | no       | yes      |
 
@@ -50,6 +50,12 @@ Enter the current code of the authenticator app (or the code from the e-mail) as
 Like the Schulmanager app, the binding then registers a remembered device and stores it in `$OPENHAB_USERDATA/schulmanager`, so the code is not needed again.
 The old code can stay in the configuration; it is ignored as long as the device is remembered.
 When the bridge is removed, the remembered device is removed from the account as well.
+
+#### Course Names
+
+If the school gives a lesson its own course name (e.g. "WU Klettern" for an elective of the subject Sport), the timetable shows the course name instead of the subject.
+Schools that only repeat the subject abbreviation there are not affected.
+A course name can be renamed with `subjectNames` like a subject, e.g. `WU Klettern=Klettern`.
 
 #### Parent Letters and Read State
 

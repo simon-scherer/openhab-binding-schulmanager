@@ -273,6 +273,7 @@ public final class DataParser {
 
         l.subject = current.subject;
         l.subjectFull = current.subjectFull;
+        l.courseLabel = current.courseLabel;
         l.group = current.group;
         l.teachers = current.teachers;
         l.teacherNames = current.teacherNames;
@@ -283,6 +284,7 @@ public final class DataParser {
             Lesson.Original o = new Lesson.Original();
             o.subject = before.subject;
             o.subjectFull = before.subjectFull;
+            o.courseLabel = before.courseLabel;
             o.teachers = before.teachers;
             o.teacherNames = before.teacherNames;
             o.teacherLastnames = before.teacherLastnames;
@@ -358,6 +360,7 @@ public final class DataParser {
     private static class Summary {
         String subject = "";
         String subjectFull = "";
+        String courseLabel = "";
         List<String> teachers = new ArrayList<>();
         List<String> teacherNames = new ArrayList<>();
         List<String> teacherLastnames = new ArrayList<>();
@@ -369,9 +372,19 @@ public final class DataParser {
             Summary s = new Summary();
             s.subject = subject;
             s.subjectFull = subjectFull;
+            s.courseLabel = courseLabel;
             s.group = group;
             return s;
         }
+    }
+
+    /**
+     * The course name the school gave a lesson ("WU Klettern" for a lesson of the subject Sport), or "" when the school
+     * only repeats the subject abbreviation or name there.
+     */
+    static String courseLabel(String label, String subject, String subjectFull) {
+        String l = label.trim();
+        return l.equalsIgnoreCase(subject.trim()) || l.equalsIgnoreCase(subjectFull.trim()) ? "" : l;
     }
 
     private static Summary summary(JsonObject rec) {
@@ -384,6 +397,7 @@ public final class DataParser {
         } else if (subject != null && subject.isJsonPrimitive()) {
             s.subject = s.subjectFull = subject.getAsString();
         }
+        s.courseLabel = courseLabel(str(rec, "subjectLabel"), s.subject, s.subjectFull);
         for (JsonElement t : arr(rec, "teachers")) {
             if (!t.isJsonObject()) {
                 continue;

@@ -88,10 +88,9 @@
 			<parameter name="subjectNames" type="text" groupName="data">
 				<label>Custom Subject Names</label>
 				<description>Custom display per subject, e.g. "Ev=Religion, Swd=Sport, Sw=Sport". The key is the abbreviation or
-					the
-					official subject name. Applies to timetable, exams and homework and overrides "Show Subjects As". The
-					details still
-					show the official name.</description>
+					the official subject name. Applies to timetable, exams and homework and overrides "Show Subjects As". Course
+					names given by the school (e.g. "WU Klettern") are shown instead of the subject; they can be renamed here as
+					well ("WU Klettern=Klettern"). The details still show the official name.</description>
 			</parameter>
 			<parameter name="lettersLoadUnread" type="boolean" groupName="data">
 				<label>Load Text of Unread Letters</label>

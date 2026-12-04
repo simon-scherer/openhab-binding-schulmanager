@@ -46,7 +46,9 @@ public class Lesson {
     public @Nullable LocalTime end;
     public String subject = "";
     public String subjectFull = "";
-    /** Subject as configured for display (subjectDisplay). */
+    /** Course name given by the school ("WU Klettern"), "" if it only repeats the subject. */
+    public String courseLabel = "";
+    /** Subject as shown: own name (subjectNames), course name, or subject per subjectDisplay. */
     public String shownSubject = "";
     public @Nullable String group;
     /** Teacher abbreviations (key for change detection). */
@@ -70,6 +72,7 @@ public class Lesson {
     public static class Original {
         public String subject = "";
         public String subjectFull = "";
+        public String courseLabel = "";
         public List<String> teachers = new ArrayList<>();
         public List<String> teacherNames = new ArrayList<>();
         public List<String> teacherLastnames = new ArrayList<>();
@@ -85,13 +88,24 @@ public class Lesson {
 
     public void applyDisplay(String teacherMode, String subjectMode, SubjectNames names) {
         applyTeacherDisplay(teacherMode);
-        String own = names.lookup(subject, subjectFull);
-        shownSubject = own != null ? own : subjectText(subjectMode, subject, subjectFull);
+        shownSubject = shown(names, subjectMode, subject, subjectFull, courseLabel);
         Original o = original;
         if (o != null) {
-            String ownOrig = names.lookup(o.subject, o.subjectFull);
-            o.shownSubject = ownOrig != null ? ownOrig : subjectText(subjectMode, o.subject, o.subjectFull);
+            o.shownSubject = shown(names, subjectMode, o.subject, o.subjectFull, o.courseLabel);
         }
+    }
+
+    /**
+     * Own name for the course (subjectNames, key = course name), the school's course name, own name for the subject,
+     * or the subject as configured - in this order.
+     */
+    private static String shown(SubjectNames names, String mode, String abbr, String full, String course) {
+        if (!course.isEmpty()) {
+            String ownCourse = names.lookup(course, null);
+            return ownCourse != null ? ownCourse : course;
+        }
+        String own = names.lookup(abbr, full);
+        return own != null ? own : subjectText(mode, abbr, full);
     }
 
     private static String subjectText(String mode, String abbr, String full) {

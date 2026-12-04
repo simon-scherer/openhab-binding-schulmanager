@@ -386,6 +386,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
                 o.addProperty("end", text(l.end));
                 o.addProperty("subject", l.subject);
                 o.addProperty("subject_full", l.subjectFull);
+                o.addProperty("course", l.courseLabel);
                 o.addProperty("group", l.group);
                 o.add("teachers", strings(l.teachers));
                 o.add("teacher_names", strings(l.teacherNames));
