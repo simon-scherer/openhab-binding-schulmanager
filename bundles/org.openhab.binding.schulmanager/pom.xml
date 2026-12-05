@@ -11,6 +11,8 @@
   </parent>
 
   <artifactId>org.openhab.binding.schulmanager</artifactId>
+  <!-- Version of the binding itself, independent of the openHAB version (parent) -->
+  <version>1.0.0</version>
 
   <name>openHAB Add-ons :: Bundles :: Schulmanager Online Binding</name>
 

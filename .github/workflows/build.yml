@@ -2,11 +2,12 @@ name: Build
 
 # Builds the binding with Maven inside an openhab-addons checkout, i.e. with the same parent POM, bnd, null
 # analysis, static code analysis (SAT) and formatting rules as an official add-on.
-# A release with the JAR is published for
-#   - a pushed tag v*,
-#   - a push to main whose commit message starts with "Release v<version>" (e.g. "Release v5.2.5-beta.1"),
+# The binding has its own version (<version> in the bundle pom.xml), independent of the openHAB version
+# (OPENHAB_ADDONS_REF). A release with the JAR is published for
+#   - a pushed tag v<version>,
+#   - a push to main whose commit message starts with "Release v<version>",
 #   - a manual run (Actions -> Build -> Run workflow) with a tag name.
-# Tags with a suffix (v5.2.5-beta.1) become pre-releases.
+# The tag must match the version in pom.xml. Versions with a suffix (v1.1.0-beta.1) become pre-releases.
 
 on:
   push:
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag, e.g. v5.2.5 (empty = build only)'
+        description: 'Release tag, e.g. v1.0.0 (must match pom.xml; empty = build only)'
         required: false
         default: ''
 
@@ -52,9 +53,18 @@ jobs:
           cache: maven
           cache-dependency-path: binding/bundles/*/pom.xml
 
+      - name: Read binding version
+        run: |
+          VERSION=$(grep -A2 "<artifactId>$BUNDLE</artifactId>" binding/bundles/$BUNDLE/pom.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p' | head -1)
+          test -n "$VERSION" || { echo "::error::No <version> after <artifactId>$BUNDLE</artifactId> in pom.xml"; exit 1; }
+          echo "BINDING_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Binding version $VERSION, openHAB $OPENHAB_ADDONS_REF"
+
       - name: Add bundle to openhab-addons
         run: |
           cp -r binding/bundles/$BUNDLE openhab-addons/bundles/
+          # only the parent version follows OPENHAB_ADDONS_REF; the binding keeps its own version
+          sed -i "0,/<version>[^<]*<\/version>/s//<version>${OPENHAB_ADDONS_REF}<\/version>/" openhab-addons/bundles/$BUNDLE/pom.xml
           sed -i "0,/<modules>/s||<modules>\n    <module>$BUNDLE</module>|" openhab-addons/bundles/pom.xml
           grep -n "$BUNDLE" openhab-addons/bundles/pom.xml
 
@@ -116,6 +126,10 @@ jobs:
           elif [[ "$GITHUB_EVENT_NAME" == push && "$COMMIT_MSG" =~ ^Release\ (v[0-9][0-9A-Za-z.-]*) ]]; then
             tag="${BASH_REMATCH[1]}"
           fi
+          if [[ -n "$tag" && "$tag" != "v$BINDING_VERSION" ]]; then
+            echo "::error::Release tag $tag does not match the version in pom.xml (v$BINDING_VERSION)"
+            exit 1
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "release tag: ${tag:-none}"
 
@@ -129,3 +143,6 @@ jobs:
           files: out/*.jar
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
           generate_release_notes: true
+          body: |
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (works with openHAB 5.x).
+            Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.

@@ -12,7 +12,7 @@ BUNDLE=../../bundles/org.openhab.binding.schulmanager
 GSON=${GSON:-lib/gson.jar}
 SLF4J=${SLF4J:-lib/slf4j-api.jar}
 JETTY=${JETTY:-lib/jetty-client.jar:lib/jetty-http.jar:lib/jetty-io.jar:lib/jetty-util.jar}
-VERSION=${VERSION:-5.2.5}
+VERSION=${VERSION:-$(grep -A2 "<artifactId>org.openhab.binding.schulmanager</artifactId>" $BUNDLE/pom.xml | sed -n 's:.*<version>\(.*\)</version>.*:\1:p' | head -1)}
 QUALIFIER=$(date -u +%Y%m%d%H%M)
 OUT=build
 rm -rf $OUT && mkdir -p $OUT/stubs $OUT/classes $OUT/jar dist

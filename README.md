@@ -12,13 +12,19 @@ Timetable with substitutions, exams, school events, homework and parent letters 
 
 ## Installation
 
-Requires openHAB 5.0 or newer (developed with 5.2.1, built against 5.2.5).
+Requires openHAB 5.0 or newer (built against 5.2.5).
 
 1. Download `org.openhab.binding.schulmanager-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/latest).
 2. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
 3. Create the account bridge, either in the UI (Settings → Things → + → Schulmanager Online Binding) or with a `.things` file, see [examples/conf/things](examples/conf/things/schulmanager.things).
 4. When the bridge is online, its property `students` lists the IDs of your children. Add one `student` thing per child.
 5. Optional: copy the widgets and the page from [examples/conf/yaml](examples/conf/yaml) to `$OPENHAB_CONF/yaml` and the items from [examples/conf/items](examples/conf/items) to `$OPENHAB_CONF/items`.
+
+## Versioning
+
+The binding has its own version number (e.g. 1.0.0), independent of the openHAB version: the third digit for fixes, the
+second for new features. Each release states the openHAB version it was built for. When replacing the JAR, remove
+the old `org.openhab.binding.schulmanager-*.jar` from the `addons` folder first, otherwise openHAB may load both versions.
 
 ## Repository Layout
 
@@ -27,7 +33,7 @@ Requires openHAB 5.0 or newer (developed with 5.2.1, built against 5.2.5).
 | `bundles/org.openhab.binding.schulmanager` | The binding, structured like a bundle in openhab-addons                    |
 | `examples/conf`                            | Things, items, rules, Main UI widgets and page (texts in German)           |
 | `tools/standalone-build`                   | Build without Maven against API stubs (for quick local builds)             |
-| `.github/workflows/build.yml`              | Maven build inside an openhab-addons checkout, releases on tags `v*`       |
+| `.github/workflows/build.yml`              | Maven build inside an openhab-addons checkout, releases on tags `v<version>`     |
 
 ## Building
 
