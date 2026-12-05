@@ -11,9 +11,24 @@
   </parent>
 
   <artifactId>org.openhab.binding.schulmanager</artifactId>
-  <!-- Version of the binding itself, independent of the openHAB version (parent) -->
-  <version>1.0.0</version>
 
   <name>openHAB Add-ons :: Bundles :: Schulmanager Online Binding</name>
 
+  <properties>
+    <!-- Version of the binding itself, independent of the openHAB version (parent version above) -->
+    <binding.version>1.0.0</binding.version>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>biz.aQute.bnd</groupId>
+        <artifactId>bnd-maven-plugin</artifactId>
+        <configuration>
+          <bnd><![CDATA[${oh.bndDefaults}
+Bundle-Version: ${binding.version}]]></bnd>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
