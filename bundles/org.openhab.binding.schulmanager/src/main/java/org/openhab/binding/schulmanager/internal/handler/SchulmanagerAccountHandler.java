@@ -432,7 +432,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         }).reversed());
         List<Letters.Letter> shown = all.subList(0, Math.min(Letters.MAX_LETTERS, all.size()));
         // load text and attachments only for letters not loaded before (per school, in one batch each).
-        // Unread letters are skipped unless configured: it is not verified that loading leaves them unread.
+        // Unread letters only with lettersLoadUnread (default on; loading does not mark them as read)
         Map<SchulmanagerClient, List<String>> missing = new HashMap<>();
         for (Letters.Letter l : shown) {
             SchulmanagerClient c = clientOfLetter.get(l.id);

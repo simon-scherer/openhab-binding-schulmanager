@@ -97,10 +97,10 @@
 			</parameter>
 			<parameter name="lettersLoadUnread" type="boolean" groupName="data">
 				<label>Load Text of Unread Letters</label>
-				<description>Also loads the text of letters that are still unread. Off as long as it is not confirmed that
-					loading
-					does not mark a letter as read in Schulmanager. Read letters are always loaded.</description>
-				<default>false</default>
+				<description>Also loads the text of letters that are still unread. Loading does not mark a letter as read in
+					Schulmanager (tested); switch it off to show unread letters only after they were read in the app. Read
+					letters are always loaded.</description>
+				<default>true</default>
 				<advanced>true</advanced>
 			</parameter>
 			<parameter name="examDaysAhead" type="integer" min="7" max="365" unit="d" groupName="data">

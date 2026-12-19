@@ -40,7 +40,7 @@ Use this ID as `studentId` of the `student` thing.
 | `teacherDisplay`    | text    | How teachers are shown: `lastname`, `name` (first and last name) or `abbreviation`                                                                              | `lastname` | no       | no       |
 | `subjectDisplay`    | text    | How subjects are shown: `name` (e.g. Geographie) or `abbreviation` (e.g. Geo)                                                                                   | `name`     | no       | no       |
 | `subjectNames`      | text    | Custom name per subject or course, e.g. `Ev=Religion, Swd=Sport, WU Klettern=Klettern`. The key is the abbreviation, the official name or the course name. Overrides `subjectDisplay`. | N/A        | no       | no       |
-| `lettersLoadUnread` | boolean | Also load the text of parent letters that are still unread (see below)                                                                                          | `false`    | no       | yes      |
+| `lettersLoadUnread` | boolean | Also load the text of parent letters that are still unread (see below)                                                                                          | `true`     | no       | yes      |
 | `examDaysAhead`     | integer | Days ahead for exams, tests and school events (7–365)                                                                                                           | 180        | no       | yes      |
 
 #### Two-Factor Login
@@ -60,8 +60,9 @@ A course name can be renamed with `subjectNames` like a subject, e.g. `WU Klette
 #### Parent Letters and Read State
 
 The binding never confirms or answers a letter.
-By default it only loads the text of letters that are already marked as read in Schulmanager.
-It is not yet verified whether loading the text of an unread letter marks it as read for the school, therefore `lettersLoadUnread` is off by default.
+Loading the text of a letter does not mark it as read in Schulmanager (tested with a real account): an unread letter stays unread in the app until it is opened there.
+Therefore `lettersLoadUnread` is on by default.
+With `lettersLoadUnread=false` the binding only loads the text of letters that were already read in the Schulmanager app.
 
 ### `student` Thing Configuration
 

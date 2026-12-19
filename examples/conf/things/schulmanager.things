@@ -12,7 +12,7 @@ Bridge schulmanager:account:konto "Schulmanager Konto" [
     teacherDisplay="lastname",  // Lehrkräfte: "lastname" (Nachname), "name" (Vor- und Nachname), "abbreviation" (Kürzel)
     subjectDisplay="name",      // Fächer: "name" (Geographie) oder "abbreviation" (Geo)
     subjectNames="Ev=Religion, Swd=Sport, Sw=Sport",  // eigene Namen je Fach (Kürzel oder offizieller Name = Anzeige)
-    lettersLoadUnread=false     // true = auch Text ungelesener Elternbriefe laden (siehe README)
+    lettersLoadUnread=true      // false = Text erst laden, wenn der Brief in der App gelesen wurde
 ] {
     // Thing student kind1 "Schulmanager Kind 1" [ studentId="1234567" ]
     // Thing student kind2 "Schulmanager Kind 2" [ studentId="7654321" ]

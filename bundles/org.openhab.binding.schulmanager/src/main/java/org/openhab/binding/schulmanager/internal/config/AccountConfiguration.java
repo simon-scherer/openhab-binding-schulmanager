@@ -36,10 +36,10 @@ public class AccountConfiguration {
     /** Own names per subject, e.g. "Ev=Religion, Swd=Sport" (key = abbreviation or official name). */
     public String subjectNames = "";
     /**
-     * Also load the text of unread parent letters. Off by default: it is not verified that the app's letter call
-     * leaves an unread letter unread.
+     * Also load the text of unread parent letters. On by default: loading the text leaves an unread letter unread
+     * in Schulmanager (tested with a real account).
      */
-    public boolean lettersLoadUnread = false;
+    public boolean lettersLoadUnread = true;
     /** Days ahead for exams and school events. */
     public int examDaysAhead = 180;
 }

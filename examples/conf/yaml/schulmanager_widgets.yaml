@@ -977,7 +977,7 @@ widgets:
               - component: div
                 config:
                   class: sm-text
-                  content: "=fn.l(items[props.item].state, props.id).locked ? 'Dieser Brief ist noch ungelesen. Bitte zuerst in der Schulmanager-App lesen und bestätigen – danach erscheint der Text auch hier.' : (fn.l(items[props.item].state, props.id).pending ? 'Der Text ist noch nicht verfügbar. Er wird beim nächsten Abruf erneut geladen – bis dahin bitte in der Schulmanager-App lesen.' : (fn.l(items[props.item].state, props.id).txt || '(kein Text – siehe Anhang)'))"
+                  content: "=fn.l(items[props.item].state, props.id).locked ? 'Dieser Brief ist noch ungelesen. Ungelesene Briefe werden nicht geladen (Einstellung „Text ungelesener Elternbriefe laden“ ist aus) – nach dem Lesen in der Schulmanager-App erscheint der Text auch hier.' : (fn.l(items[props.item].state, props.id).pending ? 'Der Text ist noch nicht verfügbar. Er wird beim nächsten Abruf erneut geladen – bis dahin bitte in der Schulmanager-App lesen.' : (fn.l(items[props.item].state, props.id).txt || '(kein Text – siehe Anhang)'))"
               - component: div
                 config:
                   class: sm-att
