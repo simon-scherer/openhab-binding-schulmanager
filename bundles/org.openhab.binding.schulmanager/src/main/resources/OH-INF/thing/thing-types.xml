@@ -99,7 +99,8 @@
 				<label>Load Text of Unread Letters</label>
 				<description>Also loads the text of letters that are still unread. Loading does not mark a letter as read in
 					Schulmanager (tested); switch it off to show unread letters only after they were read in the app. Read
-					letters are always loaded.</description>
+					letters are
+					always loaded.</description>
 				<default>true</default>
 				<advanced>true</advanced>
 			</parameter>
