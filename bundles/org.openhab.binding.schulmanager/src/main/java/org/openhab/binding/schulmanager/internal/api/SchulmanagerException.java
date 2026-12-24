@@ -27,10 +27,15 @@ public class SchulmanagerException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
+    /** @param message description of the problem */
     public SchulmanagerException(String message) {
         super(message);
     }
 
+    /**
+     * @param message description of the problem
+     * @param cause the original exception
+     */
     public SchulmanagerException(String message, Throwable cause) {
         super(message, cause);
     }

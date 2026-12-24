@@ -24,10 +24,13 @@ import org.eclipse.jdt.annotation.Nullable;
  */
 @NonNullByDefault
 public class Homework {
+    /** Day the homework was given, if known. */
     public @Nullable LocalDate date;
+    /** Subject as shown. */
     public String subject = "";
     /** Subject as delivered by Schulmanager (used for the key). */
     public String keySubject = "";
+    /** Text of the homework. */
     public String text = "";
 
     /** Stable key to detect new entries. */

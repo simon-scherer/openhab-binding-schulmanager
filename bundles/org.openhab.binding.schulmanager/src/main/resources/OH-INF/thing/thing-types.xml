@@ -10,24 +10,27 @@
 		<description>Login to Schulmanager Online (parent or student account, also with several schools)</description>
 		<semantic-equipment-tag>WebService</semantic-equipment-tag>
 		<channels>
-			<channel id="lettersUnread" typeId="count">
+			<channel id="letters-unread" typeId="count">
 				<label>Unread Parent Letters</label>
 			</channel>
-			<channel id="lettersList" typeId="text">
+			<channel id="letters-list" typeId="text">
 				<label>Unread Parent Letters (Titles)</label>
 			</channel>
-			<channel id="lettersWidget" typeId="widget">
+			<channel id="letters-widget" typeId="widget">
 				<label>Parent Letters for Widget</label>
 				<description>Latest parent letters including text (JSON) for the widget sm_elternbriefe. Read only, never marks a
 					letter as read.</description>
 			</channel>
-			<channel id="messagesUnread" typeId="count">
+			<channel id="messages-unread" typeId="count">
 				<label>Unread Messages</label>
 			</channel>
-			<channel id="lastUpdate" typeId="datetime">
+			<channel id="last-update" typeId="datetime">
 				<label>Last Update</label>
 			</channel>
 		</channels>
+		<properties>
+			<property name="thingTypeVersion">1</property>
+		</properties>
 		<config-description>
 			<parameter-group name="login">
 				<label>Login</label>
@@ -129,6 +132,7 @@
 		</channel-groups>
 		<properties>
 			<property name="name"/>
+			<property name="thingTypeVersion">1</property>
 		</properties>
 		<representation-property>studentId</representation-property>
 		<config-description>
@@ -149,35 +153,35 @@
 			<channel id="tomorrow" typeId="text">
 				<label>Timetable Tomorrow</label>
 			</channel>
-			<channel id="nextDay" typeId="text">
+			<channel id="next-day" typeId="text">
 				<label>Next School Day</label>
 				<description>Timetable of the next day with lessons (e.g. Monday when it is Friday)</description>
 			</channel>
-			<channel id="nextDayDate" typeId="date">
+			<channel id="next-day-date" typeId="date">
 				<label>Date of Next School Day</label>
 			</channel>
-			<channel id="currentLesson" typeId="text">
+			<channel id="current-lesson" typeId="text">
 				<label>Current Lesson</label>
 			</channel>
-			<channel id="nextLesson" typeId="text">
+			<channel id="next-lesson" typeId="text">
 				<label>Next Lesson</label>
 			</channel>
-			<channel id="firstLessonToday" typeId="datetime">
+			<channel id="first-lesson-today" typeId="datetime">
 				<label>First Lesson Today</label>
 			</channel>
-			<channel id="lastLessonToday" typeId="datetime">
+			<channel id="last-lesson-today" typeId="datetime">
 				<label>End of Lessons Today</label>
 			</channel>
-			<channel id="firstLessonNextDay" typeId="datetime">
+			<channel id="first-lesson-next-day" typeId="datetime">
 				<label>First Lesson Next School Day</label>
 			</channel>
-			<channel id="changesToday" typeId="count">
+			<channel id="changes-today" typeId="count">
 				<label>Changes Today</label>
 			</channel>
-			<channel id="changesTomorrow" typeId="count">
+			<channel id="changes-tomorrow" typeId="count">
 				<label>Changes Tomorrow</label>
 			</channel>
-			<channel id="changesSummary" typeId="text">
+			<channel id="changes-summary" typeId="text">
 				<label>Changes (Text)</label>
 				<description>Substitutions, cancellations and room changes for today and tomorrow</description>
 			</channel>
@@ -199,22 +203,22 @@
 			<channel id="next" typeId="text">
 				<label>Next Exam</label>
 			</channel>
-			<channel id="nextDate" typeId="datetime">
+			<channel id="next-date" typeId="datetime">
 				<label>Date of Next Exam</label>
 			</channel>
-			<channel id="daysUntilNext" typeId="count">
+			<channel id="days-until-next" typeId="count">
 				<label>Days Until Next Exam</label>
 			</channel>
-			<channel id="countNext14Days" typeId="count">
+			<channel id="count-next-14-days" typeId="count">
 				<label>Exams in the Next 14 Days</label>
 			</channel>
 			<channel id="list" typeId="text">
 				<label>Upcoming Exams</label>
 			</channel>
-			<channel id="nextSchoolEvent" typeId="text">
+			<channel id="next-school-event" typeId="text">
 				<label>Next School Event</label>
 			</channel>
-			<channel id="nextSchoolEventDate" typeId="datetime">
+			<channel id="next-school-event-date" typeId="datetime">
 				<label>Date of Next School Event</label>
 			</channel>
 			<channel id="json" typeId="json">
@@ -235,10 +239,10 @@
 			<channel id="latest" typeId="text">
 				<label>Latest Homework</label>
 			</channel>
-			<channel id="latestDate" typeId="date">
+			<channel id="latest-date" typeId="date">
 				<label>Date of Latest Homework</label>
 			</channel>
-			<channel id="countRecent" typeId="count">
+			<channel id="count-recent" typeId="count">
 				<label>Homework Last 7 Days</label>
 			</channel>
 			<channel id="list" typeId="text">
@@ -262,7 +266,7 @@
 			<channel id="school" typeId="text">
 				<label>School</label>
 			</channel>
-			<channel id="lastUpdate" typeId="datetime">
+			<channel id="last-update" typeId="datetime">
 				<label>Last Update</label>
 			</channel>
 		</channels>

@@ -6,6 +6,10 @@ The bundle already follows the layout of openhab-addons and builds there with al
 - [x] All classes annotated with `@NonNullByDefault`, nullable fields marked `@Nullable`.
 - [x] The shared Jetty `HttpClient` from `HttpClientFactory` is used (with a larger response buffer and handling
       of HTTP 401 without `WWW-Authenticate`, which Jetty otherwise reports as protocol violation).
+- [x] Channel, channel type, channel group and thing type IDs in `lower-case-hyphen`, configuration parameters and
+      properties in `camelCase` (binding 2.0.0, with update instructions in `OH-INF/update` for managed things).
+- [x] JavaDoc for all classes and all non-private constants, fields and methods.
+- [x] README checked with the markdownlint rules of openHAB (`.markdownlint.yaml`, also in the build).
 - [ ] Unit tests for the parsers (`DataParser`, `Letters`, `WidgetJson`) with anonymized sample responses.
 - [ ] Decide on the text channels: German content is fine for a German-only service, but discuss it in the PR.
 - [ ] Generate the i18n file with `mvn i18n:generate-default-translations` and check it against

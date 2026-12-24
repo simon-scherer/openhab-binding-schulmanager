@@ -43,6 +43,7 @@ import com.google.gson.JsonObject;
 @NonNullByDefault
 public final class Letters {
 
+    /** Number of letters shown in the widget. */
     public static final int MAX_LETTERS = 25;
     private static final int MAX_TEXT = 5000;
     private static final Locale DE = Locale.GERMAN;
@@ -53,12 +54,19 @@ public final class Letters {
 
     /** One letter of the list. */
     public static class Letter {
+        /** Schulmanager ID of the letter. */
         public String id = "";
+        /** Title of the letter. */
         public String title = "";
+        /** Time the letter was sent. */
         public @Nullable ZonedDateTime sent;
+        /** Deadline for an answer, if the letter asks for one. */
         public @Nullable ZonedDateTime deadline;
+        /** true if at least one child's copy is not read yet. */
         public boolean unread;
+        /** true if the form of the letter was answered. */
         public boolean answered;
+        /** IDs of the students the letter is addressed to. */
         public Set<String> studentIds = new LinkedHashSet<>();
     }
 

@@ -97,6 +97,11 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     private @Nullable ScheduledFuture<?> connectJob;
     private volatile long lastRefresh;
 
+    /**
+     * @param bridge the bridge thing
+     * @param http shared HTTP client
+     * @param zone time zone of the openHAB installation
+     */
     public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, Supplier<ZoneId> zone) {
         super(bridge);
         this.http = http;
@@ -248,8 +253,15 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                     }
                 } catch (TwoFactorRequiredException e) {
                     throw e;
-                } catch (SchulmanagerException e) {
+                } catch (AuthException e) {
+                    // wrong credentials for this school: the user has to act, the other schools keep working
                     logger.warn("Login to school '{}' failed: {}", DataParser.str(acc, "label"), e.getMessage());
+                    if (firstError == null) {
+                        firstError = e;
+                    }
+                } catch (SchulmanagerException e) {
+                    // connection problems are reported through the thing status, not as warning
+                    logger.debug("Login to school '{}' failed: {}", DataParser.str(acc, "label"), e.getMessage());
                     if (firstError == null) {
                         firstError = e;
                     }

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<update:update-descriptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:update="https://openhab.org/schemas/update-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/update-description/v1.0.0 https://openhab.org/schemas/update-description-1.0.0.xsd">
+
+	<thing-type uid="schulmanager:account">
+		<!-- version 1: channel IDs in lower-case-hyphen (binding 2.0.0) -->
+		<instruction-set targetVersion="1">
+			<remove-channel id="lettersUnread"/>
+			<remove-channel id="lettersList"/>
+			<remove-channel id="lettersWidget"/>
+			<remove-channel id="messagesUnread"/>
+			<remove-channel id="lastUpdate"/>
+			<add-channel id="letters-unread">
+				<type>schulmanager:count</type>
+				<label>Unread Parent Letters</label>
+			</add-channel>
+			<add-channel id="letters-list">
+				<type>schulmanager:text</type>
+				<label>Unread Parent Letters (Titles)</label>
+			</add-channel>
+			<add-channel id="letters-widget">
+				<type>schulmanager:widget</type>
+				<label>Parent Letters for Widget</label>
+				<description>Latest parent letters including text (JSON) for the widget sm_elternbriefe. Read only, never marks a letter as read.</description>
+			</add-channel>
+			<add-channel id="messages-unread">
+				<type>schulmanager:count</type>
+				<label>Unread Messages</label>
+			</add-channel>
+			<add-channel id="last-update">
+				<type>schulmanager:datetime</type>
+				<label>Last Update</label>
+			</add-channel>
+		</instruction-set>
+	</thing-type>
+
+	<thing-type uid="schulmanager:student">
+		<!-- version 1: channel IDs in lower-case-hyphen (binding 2.0.0) -->
+		<instruction-set targetVersion="1">
+			<remove-channel id="nextDay" groupIds="schedule"/>
+			<remove-channel id="nextDayDate" groupIds="schedule"/>
+			<remove-channel id="currentLesson" groupIds="schedule"/>
+			<remove-channel id="nextLesson" groupIds="schedule"/>
+			<remove-channel id="firstLessonToday" groupIds="schedule"/>
+			<remove-channel id="lastLessonToday" groupIds="schedule"/>
+			<remove-channel id="firstLessonNextDay" groupIds="schedule"/>
+			<remove-channel id="changesToday" groupIds="schedule"/>
+			<remove-channel id="changesTomorrow" groupIds="schedule"/>
+			<remove-channel id="changesSummary" groupIds="schedule"/>
+			<remove-channel id="nextDate" groupIds="exams"/>
+			<remove-channel id="daysUntilNext" groupIds="exams"/>
+			<remove-channel id="countNext14Days" groupIds="exams"/>
+			<remove-channel id="nextSchoolEvent" groupIds="exams"/>
+			<remove-channel id="nextSchoolEventDate" groupIds="exams"/>
+			<remove-channel id="latestDate" groupIds="homework"/>
+			<remove-channel id="countRecent" groupIds="homework"/>
+			<remove-channel id="lastUpdate" groupIds="info"/>
+			<add-channel id="next-day" groupIds="schedule">
+				<type>schulmanager:text</type>
+				<label>Next School Day</label>
+				<description>Timetable of the next day with lessons (e.g. Monday when it is Friday)</description>
+			</add-channel>
+			<add-channel id="next-day-date" groupIds="schedule">
+				<type>schulmanager:date</type>
+				<label>Date of Next School Day</label>
+			</add-channel>
+			<add-channel id="current-lesson" groupIds="schedule">
+				<type>schulmanager:text</type>
+				<label>Current Lesson</label>
+			</add-channel>
+			<add-channel id="next-lesson" groupIds="schedule">
+				<type>schulmanager:text</type>
+				<label>Next Lesson</label>
+			</add-channel>
+			<add-channel id="first-lesson-today" groupIds="schedule">
+				<type>schulmanager:datetime</type>
+				<label>First Lesson Today</label>
+			</add-channel>
+			<add-channel id="last-lesson-today" groupIds="schedule">
+				<type>schulmanager:datetime</type>
+				<label>End of Lessons Today</label>
+			</add-channel>
+			<add-channel id="first-lesson-next-day" groupIds="schedule">
+				<type>schulmanager:datetime</type>
+				<label>First Lesson Next School Day</label>
+			</add-channel>
+			<add-channel id="changes-today" groupIds="schedule">
+				<type>schulmanager:count</type>
+				<label>Changes Today</label>
+			</add-channel>
+			<add-channel id="changes-tomorrow" groupIds="schedule">
+				<type>schulmanager:count</type>
+				<label>Changes Tomorrow</label>
+			</add-channel>
+			<add-channel id="changes-summary" groupIds="schedule">
+				<type>schulmanager:text</type>
+				<label>Changes (Text)</label>
+				<description>Substitutions, cancellations and room changes for today and tomorrow</description>
+			</add-channel>
+			<add-channel id="next-date" groupIds="exams">
+				<type>schulmanager:datetime</type>
+				<label>Date of Next Exam</label>
+			</add-channel>
+			<add-channel id="days-until-next" groupIds="exams">
+				<type>schulmanager:count</type>
+				<label>Days Until Next Exam</label>
+			</add-channel>
+			<add-channel id="count-next-14-days" groupIds="exams">
+				<type>schulmanager:count</type>
+				<label>Exams in the Next 14 Days</label>
+			</add-channel>
+			<add-channel id="next-school-event" groupIds="exams">
+				<type>schulmanager:text</type>
+				<label>Next School Event</label>
+			</add-channel>
+			<add-channel id="next-school-event-date" groupIds="exams">
+				<type>schulmanager:datetime</type>
+				<label>Date of Next School Event</label>
+			</add-channel>
+			<add-channel id="latest-date" groupIds="homework">
+				<type>schulmanager:date</type>
+				<label>Date of Latest Homework</label>
+			</add-channel>
+			<add-channel id="count-recent" groupIds="homework">
+				<type>schulmanager:count</type>
+				<label>Homework Last 7 Days</label>
+			</add-channel>
+			<add-channel id="last-update" groupIds="info">
+				<type>schulmanager:datetime</type>
+				<label>Last Update</label>
+			</add-channel>
+		</instruction-set>
+	</thing-type>
+
+</update:update-descriptions>

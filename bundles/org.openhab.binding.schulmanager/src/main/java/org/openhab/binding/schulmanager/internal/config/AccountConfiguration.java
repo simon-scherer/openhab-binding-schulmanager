@@ -21,7 +21,9 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
  */
 @NonNullByDefault
 public class AccountConfiguration {
+    /** E-mail address or user name of the Schulmanager login. */
     public String username = "";
+    /** Password of the Schulmanager login. */
     public String password = "";
     /** One-time code of the authenticator app or e-mail, only needed until the device is remembered. */
     public String twoFactorCode = "";

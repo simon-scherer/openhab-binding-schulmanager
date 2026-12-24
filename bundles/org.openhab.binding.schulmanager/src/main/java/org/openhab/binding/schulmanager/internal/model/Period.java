@@ -24,7 +24,10 @@ import org.eclipse.jdt.annotation.Nullable;
  */
 @NonNullByDefault
 public class Period {
+    /** Number of the period as text, e.g. "1". */
     public String number = "";
+    /** Start of the period, if the school provides it. */
     public @Nullable LocalTime start;
+    /** End of the period, if the school provides it. */
     public @Nullable LocalTime end;
 }

@@ -43,6 +43,12 @@ public class SchulmanagerHandlerFactory extends BaseThingHandlerFactory {
     private final HttpClient httpClient;
     private final TimeZoneProvider timeZoneProvider;
 
+    /**
+     * Creates the factory with the services the handlers need.
+     *
+     * @param timeZoneProvider time zone of the openHAB installation
+     * @param httpClientFactory source of the shared HTTP client
+     */
     @Activate
     public SchulmanagerHandlerFactory(@Reference TimeZoneProvider timeZoneProvider,
             @Reference HttpClientFactory httpClientFactory) {

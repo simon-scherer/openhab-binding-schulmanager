@@ -83,11 +83,16 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
     private @Nullable Set<String> knownHomework;
     private @Nullable Set<String> knownExams;
 
+    /**
+     * @param thing the student thing
+     * @param zone time zone of the openHAB installation
+     */
     public SchulmanagerStudentHandler(Thing thing, Supplier<ZoneId> zone) {
         super(thing);
         this.zone = zone;
     }
 
+    /** @return the configured Schulmanager ID of the student */
     public String getStudentId() {
         return studentId;
     }
@@ -150,11 +155,25 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
 
     // ================================================================== data from the bridge
 
+    /**
+     * Sets the thing offline because its student does not belong to the account.
+     *
+     * @param knownIds the student IDs of the account
+     */
     void setUnknownStudent(String knownIds) {
         updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
                 "@text/offline.conf-error.student-unknown [\"" + studentId + "\", \"" + knownIds + "\"]");
     }
 
+    /**
+     * Takes the data of one poll and publishes the channels. Missing parts keep the last known data.
+     *
+     * @param info the student
+     * @param newSchedule timetable, or null if it could not be loaded
+     * @param newExams exams and school events, or null if they could not be loaded
+     * @param newHomework homework, or null if it could not be loaded
+     * @param error text of the last problem, or null
+     */
     synchronized void updateData(StudentInfo info, @Nullable Schedule newSchedule, @Nullable List<Exam> newExams,
             @Nullable List<Homework> newHomework, @Nullable String error) {
         this.info = info;
@@ -460,6 +479,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         }
     }
 
+    /** @return one line of text for an exam or event, e.g. "Fr 13.11.: Schulaufgabe Deutsch (1.–2. Std)" */
     static String examLine(Exam x) {
         StringBuilder sb = new StringBuilder(Format.shortDate(x.date));
         LocalDate endDate = x.endDate;
@@ -527,6 +547,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         }
     }
 
+    /** @return one line of text for a homework entry */
     static String homeworkLine(Homework h) {
         LocalDate date = h.date;
         String d = date == null ? "" : Format.shortDate(date) + " ";

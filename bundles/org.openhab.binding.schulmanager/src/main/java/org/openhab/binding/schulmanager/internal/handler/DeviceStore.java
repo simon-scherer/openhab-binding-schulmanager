@@ -42,11 +42,13 @@ public class DeviceStore {
     private final Logger logger = LoggerFactory.getLogger(DeviceStore.class);
     private final Path file;
 
+    /** @param thingUid UID of the bridge, names the file in $OPENHAB_USERDATA/schulmanager */
     public DeviceStore(String thingUid) {
         this.file = Path.of(OpenHAB.getUserDataFolder(), "schulmanager",
                 thingUid.replaceAll("[^A-Za-z0-9_.-]", "_") + ".json");
     }
 
+    /** @return the remembered devices, an empty list if there is no or no readable file */
     public synchronized List<JsonObject> load() {
         List<JsonObject> list = new ArrayList<>();
         if (!Files.exists(file)) {
@@ -67,6 +69,11 @@ public class DeviceStore {
         return list;
     }
 
+    /**
+     * Saves the remembered devices.
+     *
+     * @param devices the devices, one per school account
+     */
     public synchronized void save(List<JsonObject> devices) {
         JsonObject root = new JsonObject();
         JsonArray arr = new JsonArray();
@@ -85,6 +92,7 @@ public class DeviceStore {
         }
     }
 
+    /** Deletes the file, used when the bridge is removed. */
     public synchronized void delete() {
         try {
             Files.deleteIfExists(file);

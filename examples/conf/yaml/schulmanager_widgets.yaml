@@ -770,7 +770,7 @@ widgets:
       parameters:
         - name: item
           label: Item mit den Elternbriefen
-          description: Item am Bridge-Channel lettersWidget
+          description: Item am Bridge-Channel letters-widget
           type: TEXT
           context: item
           default: SM_ElternbriefeWidget

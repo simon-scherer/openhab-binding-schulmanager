@@ -45,6 +45,10 @@ jobs:
           path: openhab-addons
           fetch-depth: 1
 
+      - name: Markdown (openHAB rules)
+        working-directory: binding
+        run: npx --yes markdownlint-cli@0.45.0 -c .markdownlint.yaml README.md docs/*.md bundles/*/README.md
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

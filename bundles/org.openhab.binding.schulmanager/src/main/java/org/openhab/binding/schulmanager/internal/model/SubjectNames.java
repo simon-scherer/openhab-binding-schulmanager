@@ -30,6 +30,7 @@ import org.eclipse.jdt.annotation.Nullable;
 @NonNullByDefault
 public final class SubjectNames {
 
+    /** No own names. */
     public static final SubjectNames NONE = new SubjectNames(Map.of());
 
     private final Map<String, String> names;
@@ -49,6 +50,12 @@ public final class SubjectNames {
         abbreviations.put(fullName.trim().toLowerCase(Locale.ROOT), abbreviation.trim());
     }
 
+    /**
+     * Reads the configuration, e.g. "Ev=Religion, Swd=Sport".
+     *
+     * @param config the configured text, may be null or empty
+     * @return the names
+     */
     public static SubjectNames parse(@Nullable String config) {
         if (config == null || config.isBlank()) {
             return NONE;
@@ -86,6 +93,7 @@ public final class SubjectNames {
         return v;
     }
 
+    /** @return the number of configured names */
     public int size() {
         return names.size();
     }

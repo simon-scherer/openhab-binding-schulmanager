@@ -53,16 +53,28 @@ public final class DataParser {
 
     /** Parsed timetable: class hour times and the lessons per day (sorted). */
     public static class Schedule {
+        /** Periods (class hours) of the school with their times. */
         public final List<Period> periods = new ArrayList<>();
+        /** Lessons per day, sorted by period. */
         public final TreeMap<LocalDate, List<Lesson>> days = new TreeMap<>();
+        /** First day of the loaded range. */
         public final LocalDate rangeStart;
+        /** Last day of the loaded range. */
         public final LocalDate rangeEnd;
 
+        /**
+         * @param rangeStart first day of the loaded range
+         * @param rangeEnd last day of the loaded range
+         */
         public Schedule(LocalDate rangeStart, LocalDate rangeEnd) {
             this.rangeStart = rangeStart;
             this.rangeEnd = rangeEnd;
         }
 
+        /**
+         * @param day the day
+         * @return the lessons of the day, an empty list if there are none
+         */
         public List<Lesson> lessonsOn(LocalDate day) {
             return days.getOrDefault(day, List.of());
         }
@@ -98,12 +110,6 @@ public final class DataParser {
     }
 
     // ================================================================== schedule
-
-    public static Schedule parseSchedule(@Nullable JsonElement lessonsData, @Nullable JsonElement classHoursData,
-            LocalDate rangeStart, LocalDate rangeEnd) {
-        return parseSchedule(lessonsData, classHoursData, rangeStart, rangeEnd, Lesson.TEACHER_ABBREVIATION,
-                Lesson.SUBJECT_ABBREVIATION, SubjectNames.NONE);
-    }
 
     /**
      * @param teacherDisplay how teachers are shown in lines and in the timetable: abbreviation, lastname or name
@@ -179,6 +185,13 @@ public final class DataParser {
         return result;
     }
 
+    /**
+     * Converts one entry of get-actual-lessons into a lesson.
+     *
+     * @param entry the entry
+     * @param classHours class hours by ID, for the times
+     * @return the lesson
+     */
     static Lesson exportLesson(JsonObject entry, Map<String, JsonObject> classHours) {
         Lesson l = new Lesson();
         String sourceType = str(entry, "type");
@@ -446,16 +459,6 @@ public final class DataParser {
 
     // ================================================================== exams
 
-    public static List<Exam> parseExams(@Nullable JsonElement examsData, @Nullable JsonElement eventsData,
-            ZoneId zone) {
-        return parseExams(examsData, eventsData, zone, SubjectNames.NONE);
-    }
-
-    public static List<Exam> parseExams(@Nullable JsonElement examsData, @Nullable JsonElement eventsData, ZoneId zone,
-            SubjectNames subjectNames) {
-        return parseExams(examsData, eventsData, zone, subjectNames, null, null);
-    }
-
     /**
      * @param calendarData calendar/get-events-for-user (preferred source for school events, like the app);
      *            if null, the events of the exams module (eventsData) are used
@@ -592,10 +595,13 @@ public final class DataParser {
 
     // ================================================================== homework
 
-    public static List<Homework> parseHomework(JsonArray data) {
-        return parseHomework(data, SubjectNames.NONE);
-    }
-
+    /**
+     * Parses classbook/get-homework.
+     *
+     * @param data the homework entries
+     * @param subjectNames own names per subject
+     * @return the homework, newest first
+     */
     public static List<Homework> parseHomework(JsonArray data, SubjectNames subjectNames) {
         List<Homework> list = new ArrayList<>();
         for (JsonElement e : data) {
@@ -638,6 +644,7 @@ public final class DataParser {
         return value != null ? value : fallback;
     }
 
+    /** @return the period number without a trailing dot or "Std", e.g. "3" for "3." */
     public static String normalizeHour(@Nullable String value) {
         String v = value == null ? "" : value.trim();
         while (v.endsWith(".")) {
@@ -746,6 +753,7 @@ public final class DataParser {
         return "";
     }
 
+    /** @return the date of an ISO date or date-time text, or null */
     public static @Nullable LocalDate date(@Nullable String s) {
         if (s == null || s.length() < 10) {
             return null;
@@ -757,6 +765,7 @@ public final class DataParser {
         }
     }
 
+    /** @return the time of an "HH:mm" text, or null */
     static @Nullable LocalTime time(@Nullable String s) {
         if (s == null || s.length() < 5) {
             return null;

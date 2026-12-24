@@ -23,13 +23,23 @@ import org.eclipse.jdt.annotation.Nullable;
 @NonNullByDefault
 public class StudentInfo {
 
+    /** Schulmanager ID of the student. */
     public final String id;
+    /** First name, may be empty. */
     public final String firstname;
+    /** Last name, may be empty. */
     public final String lastname;
+    /** ID of the class, needed for some calls, or null. */
     public final @Nullable Integer classId;
     /** Set by the account handler: name of the school this student belongs to. */
     public String schoolName = "";
 
+    /**
+     * @param id Schulmanager ID
+     * @param firstname first name or null
+     * @param lastname last name or null
+     * @param classId class ID or null
+     */
     public StudentInfo(String id, @Nullable String firstname, @Nullable String lastname, @Nullable Integer classId) {
         this.id = id;
         this.firstname = firstname == null ? "" : firstname;
@@ -37,6 +47,7 @@ public class StudentInfo {
         this.classId = classId;
     }
 
+    /** @return first and last name, or the ID if both are empty */
     public String getName() {
         String name = (firstname + " " + lastname).trim();
         return name.isEmpty() ? id : name;

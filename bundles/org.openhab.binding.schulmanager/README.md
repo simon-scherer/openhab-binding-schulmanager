@@ -76,11 +76,11 @@ With `lettersLoadUnread=false` the binding only loads the text of letters that w
 
 | Channel          | Type     | Read/Write | Description                                                                  |
 |------------------|----------|------------|------------------------------------------------------------------------------|
-| `lettersUnread`  | Number   | R          | Number of unread parent letters                                              |
-| `lettersList`    | String   | R          | Titles of the unread parent letters, one per line                            |
-| `lettersWidget`  | String   | R          | Latest parent letters with text (JSON) for the widget `sm_elternbriefe`      |
-| `messagesUnread` | Number   | R          | Number of unread messenger messages                                          |
-| `lastUpdate`     | DateTime | R          | Time of the last successful update                                           |
+| `letters-unread`  | Number   | R          | Number of unread parent letters                                              |
+| `letters-list`    | String   | R          | Titles of the unread parent letters, one per line                            |
+| `letters-widget`  | String   | R          | Latest parent letters with text (JSON) for the widget `sm_elternbriefe`      |
+| `messages-unread` | Number   | R          | Number of unread messenger messages                                          |
+| `last-update`     | DateTime | R          | Time of the last successful update                                           |
 
 ### `student` Thing Channels
 
@@ -90,16 +90,16 @@ Group `schedule` (timetable):
 |----------------------|----------|------------|----------------------------------------------------------------------------------|
 | `today`              | String   | R          | Timetable of today, one lesson per line                                          |
 | `tomorrow`           | String   | R          | Timetable of tomorrow                                                            |
-| `nextDay`            | String   | R          | Timetable of the next day with lessons (e.g. Monday when it is Friday)           |
-| `nextDayDate`        | DateTime | R          | Date of the next school day                                                      |
-| `currentLesson`      | String   | R          | Current lesson, "Pause" or "Kein Unterricht"                                     |
-| `nextLesson`         | String   | R          | Next lesson today                                                                |
-| `firstLessonToday`   | DateTime | R          | Start of the first lesson today                                                  |
-| `lastLessonToday`    | DateTime | R          | End of the last lesson today                                                     |
-| `firstLessonNextDay` | DateTime | R          | Start of the first lesson of the next school day                                 |
-| `changesToday`       | Number   | R          | Number of substitutions, cancellations and room changes today                    |
-| `changesTomorrow`    | Number   | R          | Number of changes tomorrow                                                       |
-| `changesSummary`     | String   | R          | Changes of today and tomorrow as text                                            |
+| `next-day`            | String   | R          | Timetable of the next day with lessons (e.g. Monday when it is Friday)           |
+| `next-day-date`        | DateTime | R          | Date of the next school day                                                      |
+| `current-lesson`      | String   | R          | Current lesson, "Pause" or "Kein Unterricht"                                     |
+| `next-lesson`         | String   | R          | Next lesson today                                                                |
+| `first-lesson-today`   | DateTime | R          | Start of the first lesson today                                                  |
+| `last-lesson-today`    | DateTime | R          | End of the last lesson today                                                     |
+| `first-lesson-next-day` | DateTime | R          | Start of the first lesson of the next school day                                 |
+| `changes-today`       | Number   | R          | Number of substitutions, cancellations and room changes today                    |
+| `changes-tomorrow`    | Number   | R          | Number of changes tomorrow                                                       |
+| `changes-summary`     | String   | R          | Changes of today and tomorrow as text                                            |
 | `json`               | String   | R          | Complete timetable as JSON (advanced)                                            |
 | `widget`             | String   | R          | Timetable for the widget `sm_stundenplan`                                        |
 | `changed`            | Trigger  |            | Fires `CHANGED` when the changes from today on change                            |
@@ -109,12 +109,12 @@ Group `exams` (exams and school events):
 | Channel               | Type     | Read/Write | Description                                                     |
 |-----------------------|----------|------------|-----------------------------------------------------------------|
 | `next`                | String   | R          | Next exam or test                                               |
-| `nextDate`            | DateTime | R          | Date of the next exam                                           |
-| `daysUntilNext`       | Number   | R          | Days until the next exam                                        |
-| `countNext14Days`     | Number   | R          | Number of exams in the next 14 days                             |
+| `next-date`            | DateTime | R          | Date of the next exam                                           |
+| `days-until-next`       | Number   | R          | Days until the next exam                                        |
+| `count-next-14-days`     | Number   | R          | Number of exams in the next 14 days                             |
 | `list`                | String   | R          | Upcoming exams, one per line                                    |
-| `nextSchoolEvent`     | String   | R          | Next school event from the school calendar                      |
-| `nextSchoolEventDate` | DateTime | R          | Date of the next school event                                   |
+| `next-school-event`     | String   | R          | Next school event from the school calendar                      |
+| `next-school-event-date` | DateTime | R          | Date of the next school event                                   |
 | `json`                | String   | R          | Exams and events as JSON (advanced)                             |
 | `widget`              | String   | R          | Exams and events for the widget `sm_arbeiten`                   |
 | `new`                 | Trigger  |            | Fires with the text of a newly added exam (not on the first update) |
@@ -124,8 +124,8 @@ Group `homework` (only if the school shares homework with families):
 | Channel       | Type     | Read/Write | Description                                                         |
 |---------------|----------|------------|---------------------------------------------------------------------|
 | `latest`      | String   | R          | Latest homework                                                     |
-| `latestDate`  | DateTime | R          | Date of the latest homework                                         |
-| `countRecent` | Number   | R          | Homework entries of the last 7 days                                 |
+| `latest-date`  | DateTime | R          | Date of the latest homework                                         |
+| `count-recent` | Number   | R          | Homework entries of the last 7 days                                 |
 | `list`        | String   | R          | Homework of the last 14 days                                        |
 | `json`        | String   | R          | Homework as JSON (advanced)                                         |
 | `widget`      | String   | R          | Homework for the widget `sm_hausaufgaben`                           |
@@ -136,7 +136,7 @@ Group `info`:
 | Channel      | Type     | Read/Write | Description                        |
 |--------------|----------|------------|------------------------------------|
 | `school`     | String   | R          | Name of the school                 |
-| `lastUpdate` | DateTime | R          | Time of the last successful update |
+| `last-update` | DateTime | R          | Time of the last successful update |
 
 The `widget` channels contain prepared JSON for the Main UI widgets.
 They change often and are large, so they should not be persisted.
@@ -154,14 +154,14 @@ Bridge schulmanager:account:konto "Schulmanager Konto" [ username="eltern@exampl
 ### Item Configuration
 
 ```java
-String   SM_Kind1_AktuelleStunde     "Jetzt [%s]"                 {channel="schulmanager:student:konto:kind1:schedule#currentLesson"}
-String   SM_Kind1_NaechsteStunde     "Als Nächstes [%s]"          {channel="schulmanager:student:konto:kind1:schedule#nextLesson"}
-DateTime SM_Kind1_EndeHeute          "Schulschluss [%1$tH:%1$tM]" {channel="schulmanager:student:konto:kind1:schedule#lastLessonToday"}
+String   SM_Kind1_AktuelleStunde     "Jetzt [%s]"                 {channel="schulmanager:student:konto:kind1:schedule#current-lesson"}
+String   SM_Kind1_NaechsteStunde     "Als Nächstes [%s]"          {channel="schulmanager:student:konto:kind1:schedule#next-lesson"}
+DateTime SM_Kind1_EndeHeute          "Schulschluss [%1$tH:%1$tM]" {channel="schulmanager:student:konto:kind1:schedule#last-lesson-today"}
 String   SM_Kind1_NaechsteArbeit     "Nächste Arbeit [%s]"        {channel="schulmanager:student:konto:kind1:exams#next"}
 String   SM_Kind1_StundenplanWidget                               {channel="schulmanager:student:konto:kind1:schedule#widget"}
 String   SM_Kind1_ArbeitenWidget                                  {channel="schulmanager:student:konto:kind1:exams#widget"}
-Number   SM_Elternbriefe             "Ungelesene Elternbriefe [%d]" {channel="schulmanager:account:konto:lettersUnread"}
-String   SM_ElternbriefeWidget                                    {channel="schulmanager:account:konto:lettersWidget"}
+Number   SM_Elternbriefe             "Ungelesene Elternbriefe [%d]" {channel="schulmanager:account:konto:letters-unread"}
+String   SM_ElternbriefeWidget                                    {channel="schulmanager:account:konto:letters-widget"}
 ```
 
 ### Rule Example
@@ -192,6 +192,41 @@ The layout adapts to the screen: three columns on wide screens, list views on ph
 | Phone                                  | Parent letter                              |
 |----------------------------------------|--------------------------------------------|
 | ![Phone](doc/page-phone.png)           | ![Parent letter](doc/letter-popup.png)     |
+
+## Upgrading from Version 1.x
+
+Version 2.0 renames the channel IDs to the naming convention of openHAB (`lower-case-hyphen`).
+Channels with a one-word ID (e.g. `today`, `next`, `json`, `widget`) keep their ID.
+
+- **Things created in the UI** are updated automatically when the binding starts: the old channels are removed and the new ones added.
+  Items linked to an old channel have to be linked to the new channel again.
+- **Things defined in a `.things` file** get the new channels automatically.
+  Change the channel UIDs in the `.items` files, e.g. `schulmanager:student:konto:kind1:schedule#currentLesson` to `schulmanager:student:konto:kind1:schedule#current-lesson`.
+
+| Version 1.x           | Version 2.0              | Thing / group   |
+|-----------------------|--------------------------|-----------------|
+| `lettersUnread`       | `letters-unread`         | account         |
+| `lettersList`         | `letters-list`           | account         |
+| `lettersWidget`       | `letters-widget`         | account         |
+| `messagesUnread`      | `messages-unread`        | account         |
+| `lastUpdate`          | `last-update`            | account, `info` |
+| `nextDay`             | `next-day`               | `schedule`      |
+| `nextDayDate`         | `next-day-date`          | `schedule`      |
+| `currentLesson`       | `current-lesson`         | `schedule`      |
+| `nextLesson`          | `next-lesson`            | `schedule`      |
+| `changesToday`        | `changes-today`          | `schedule`      |
+| `changesTomorrow`     | `changes-tomorrow`       | `schedule`      |
+| `changesSummary`      | `changes-summary`        | `schedule`      |
+| `firstLessonToday`    | `first-lesson-today`     | `schedule`      |
+| `lastLessonToday`     | `last-lesson-today`      | `schedule`      |
+| `firstLessonNextDay`  | `first-lesson-next-day`  | `schedule`      |
+| `nextDate`            | `next-date`              | `exams`         |
+| `daysUntilNext`       | `days-until-next`        | `exams`         |
+| `countNext14Days`     | `count-next-14-days`     | `exams`         |
+| `nextSchoolEvent`     | `next-school-event`      | `exams`         |
+| `nextSchoolEventDate` | `next-school-event-date` | `exams`         |
+| `latestDate`          | `latest-date`            | `homework`      |
+| `countRecent`         | `count-recent`           | `homework`      |
 
 ## Credits
 

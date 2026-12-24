@@ -70,6 +70,7 @@ import com.google.gson.JsonPrimitive;
 @NonNullByDefault
 public class SchulmanagerClient {
 
+    /** Address of the Schulmanager login and API server. */
     public static final String DEFAULT_BASE_URL = "https://login.schulmanager-online.de";
     private static final String LOGIN_PATH = "/api/login";
     private static final String DEVICE_LOGIN_PATH = "/api/login-with-user-device";
@@ -103,6 +104,17 @@ public class SchulmanagerClient {
     private boolean deviceRevoked;
     private final Set<String> unavailableModules = new HashSet<>();
 
+    /**
+     * Creates a client for one Schulmanager account.
+     *
+     * @param http shared HTTP client
+     * @param username e-mail address or user name
+     * @param password password
+     * @param institutionId school of a multi-school account, or null
+     * @param userId user of a multi-school account, or null
+     * @param userDevice remembered two-factor device, or null
+     * @param twoFactorCode current two-factor code for the first login, or null
+     */
     public SchulmanagerClient(HttpClient http, String username, String password, @Nullable Integer institutionId,
             @Nullable Integer userId, @Nullable JsonObject userDevice, @Nullable String twoFactorCode) {
         this(http, DEFAULT_BASE_URL, username, password, institutionId, userId, userDevice, twoFactorCode);
@@ -123,36 +135,48 @@ public class SchulmanagerClient {
 
     // ------------------------------------------------------------------ getters
 
+    /** @return true while the client holds a session token */
     public synchronized boolean hasToken() {
         return token != null;
     }
 
+    /** @return the students (children) of the account, known after the login */
     public synchronized List<StudentInfo> getStudents() {
         return new ArrayList<>(students);
     }
 
+    /** @return the school of the account, known after the login */
     public @Nullable Integer getInstitutionId() {
         return institutionId;
     }
 
+    /** @return the user ID of the account, known after the login */
     public @Nullable Integer getUserId() {
         return userId;
     }
 
+    /** @return the remembered two-factor device, renewed by every device login */
     public synchronized @Nullable JsonObject getUserDevice() {
         return userDevice;
     }
 
+    /** @return true if Schulmanager no longer accepts the remembered device */
     public synchronized boolean isDeviceRevoked() {
         return deviceRevoked;
     }
 
+    /** @return the schools of a multi-school account if the login returned a list instead of a session */
     public synchronized @Nullable JsonArray getMultipleAccounts() {
         return multipleAccounts;
     }
 
     // ------------------------------------------------------------------ login
 
+    /**
+     * Logs in with the remembered device or else with e-mail and password.
+     *
+     * @throws SchulmanagerException if the login fails, see its subclasses
+     */
     public synchronized void login() throws SchulmanagerException {
         JsonObject device = userDevice;
         if (device != null && loginWithDevice(device)) {
@@ -392,6 +416,14 @@ public class SchulmanagerClient {
         return results.getAsJsonArray();
     }
 
+    /**
+     * Builds one request of a /api/calls batch.
+     *
+     * @param module module name, or null for the main module
+     * @param endpoint endpoint within the module
+     * @param parameters parameters of the endpoint, or null
+     * @return the request object
+     */
     public static JsonObject request(@Nullable String module, String endpoint, @Nullable JsonObject parameters) {
         JsonObject r = new JsonObject();
         r.add("moduleName", module == null ? JsonNull.INSTANCE : new JsonPrimitive(module));
@@ -443,6 +475,7 @@ public class SchulmanagerClient {
 
     // ------------------------------------------------------------------ data
 
+    /** @return the name of the school, or an empty text if it cannot be read */
     public String fetchInstitutionName() {
         try {
             JsonElement d = single(null, "get-institution", new JsonObject(), false);
@@ -541,6 +574,13 @@ public class SchulmanagerClient {
         return sum;
     }
 
+    /**
+     * Reads the homework of a student.
+     *
+     * @param student the student
+     * @return the homework entries
+     * @throws SchulmanagerException if the call fails; ModuleUnavailableException if the school does not share homework
+     */
     public JsonArray fetchHomework(StudentInfo student) throws SchulmanagerException {
         JsonObject st = new JsonObject();
         st.addProperty("id", Integer.parseInt(student.id));
@@ -718,6 +758,7 @@ public class SchulmanagerClient {
         return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean() && e.getAsBoolean();
     }
 
+    /** @return the text of a primitive member, or an empty text */
     static String str(JsonObject o, String key) {
         JsonElement e = o.get(key);
         return e != null && e.isJsonPrimitive() ? e.getAsString() : "";

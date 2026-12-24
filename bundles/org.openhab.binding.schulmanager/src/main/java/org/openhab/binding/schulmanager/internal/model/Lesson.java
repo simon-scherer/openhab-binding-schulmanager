@@ -29,35 +29,53 @@ import org.eclipse.jdt.annotation.Nullable;
 @NonNullByDefault
 public class Lesson {
 
+    /** Configuration value: show teachers by abbreviation. */
     public static final String TEACHER_ABBREVIATION = "abbreviation";
+    /** Configuration value: show teachers by last name. */
     public static final String TEACHER_LASTNAME = "lastname";
+    /** Configuration value: show teachers by first and last name. */
     public static final String TEACHER_NAME = "name";
+    /** Configuration value: show subjects by abbreviation. */
     public static final String SUBJECT_ABBREVIATION = "abbreviation";
+    /** Configuration value: show subjects by name. */
     public static final String SUBJECT_NAME = "name";
 
+    /** Status of a lesson as planned. */
     public static final String STATUS_SCHEDULED = "scheduled";
+    /** Status of a substitution or room change. */
     public static final String STATUS_CHANGED = "changed";
+    /** Status of a cancelled lesson. */
     public static final String STATUS_CANCELLED = "cancelled";
 
+    /** Schulmanager ID of the lesson, may be empty. */
     public String id = "";
+    /** Day of the lesson. */
     public @Nullable LocalDate date;
+    /** Number of the period, e.g. "3". */
     public String period = "";
+    /** Start of the lesson, if known. */
     public @Nullable LocalTime start;
+    /** End of the lesson, if known. */
     public @Nullable LocalTime end;
+    /** Subject abbreviation, e.g. "Geo". */
     public String subject = "";
+    /** Official subject name, e.g. "Geographie". */
     public String subjectFull = "";
     /** Course name given by the school ("WU Klettern"), "" if it only repeats the subject. */
     public String courseLabel = "";
     /** Subject as shown: own name (subjectNames), course name, or subject per subjectDisplay. */
     public String shownSubject = "";
+    /** Class or course group, if delivered. */
     public @Nullable String group;
     /** Teacher abbreviations (key for change detection). */
     public List<String> teachers = new ArrayList<>();
     /** Full names "Vorname Nachname" (abbreviation if the school sends no name), same order as teachers. */
     public List<String> teacherNames = new ArrayList<>();
+    /** Last names of the teachers, in the order of the abbreviations. */
     public List<String> teacherLastnames = new ArrayList<>();
     /** Teachers as configured for display (teacherDisplay). */
     public List<String> shownTeachers = new ArrayList<>();
+    /** Rooms of the lesson. */
     public List<String> rooms = new ArrayList<>();
     /** lesson, event or unknown */
     public String kind = "lesson";
@@ -65,27 +83,44 @@ public class Lesson {
     public String status = STATUS_SCHEDULED;
     /** cancellation, subject, teacher, room, special */
     public List<String> changes = new ArrayList<>();
+    /** Notes of the school about the lesson, e.g. the reason of a change. */
     public List<String> notes = new ArrayList<>();
+    /** The lesson as planned, for substitutions and cancellations. */
     public @Nullable Original original;
+    /** Type of the entry as delivered by Schulmanager. */
     public String sourceType = "";
 
+    /** The lesson as originally planned before a change. */
     public static class Original {
+        /** Subject abbreviation as planned. */
         public String subject = "";
+        /** Official subject name as planned. */
         public String subjectFull = "";
+        /** Course name as planned, see Lesson#courseLabel. */
         public String courseLabel = "";
+        /** Teacher abbreviations as planned. */
         public List<String> teachers = new ArrayList<>();
+        /** Full teacher names as planned. */
         public List<String> teacherNames = new ArrayList<>();
+        /** Teacher last names as planned. */
         public List<String> teacherLastnames = new ArrayList<>();
+        /** Teachers as shown. */
         public List<String> shownTeachers = new ArrayList<>();
+        /** Subject as shown. */
         public String shownSubject = "";
+        /** Rooms as planned. */
         public List<String> rooms = new ArrayList<>();
+        /** Class or course group as planned. */
         public @Nullable String group;
     }
 
-    public void applyDisplay(String teacherMode, String subjectMode) {
-        applyDisplay(teacherMode, subjectMode, SubjectNames.NONE);
-    }
-
+    /**
+     * Sets the shown teacher and subject names, with own names per subject or course.
+     *
+     * @param teacherMode one of the TEACHER_ values
+     * @param subjectMode one of the SUBJECT_ values
+     * @param names own names from the configuration
+     */
     public void applyDisplay(String teacherMode, String subjectMode, SubjectNames names) {
         applyTeacherDisplay(teacherMode);
         shownSubject = shown(names, subjectMode, subject, subjectFull, courseLabel);
@@ -115,6 +150,11 @@ public class Lesson {
         return abbr.isEmpty() ? full : abbr;
     }
 
+    /**
+     * Sets the shown teacher names.
+     *
+     * @param mode one of the TEACHER_ values
+     */
     public void applyTeacherDisplay(String mode) {
         shownTeachers = pick(mode, teachers, teacherNames, teacherLastnames);
         Original o = original;
@@ -138,10 +178,12 @@ public class Lesson {
         return String.join(", ", parts);
     }
 
+    /** @return true if the lesson is cancelled */
     public boolean isCancelled() {
         return STATUS_CANCELLED.equals(status);
     }
 
+    /** @return true for a substitution, room change or cancellation */
     public boolean isChanged() {
         return !STATUS_SCHEDULED.equals(status) || !changes.isEmpty();
     }
