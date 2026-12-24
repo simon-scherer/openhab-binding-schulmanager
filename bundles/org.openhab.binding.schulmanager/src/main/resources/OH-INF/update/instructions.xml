@@ -22,7 +22,8 @@
 			<add-channel id="letters-widget">
 				<type>schulmanager:widget</type>
 				<label>Parent Letters for Widget</label>
-				<description>Latest parent letters including text (JSON) for the widget sm_elternbriefe. Read only, never marks a letter as read.</description>
+				<description>Latest parent letters including text (JSON) for the widget sm_elternbriefe. Read only, never marks a
+					letter as read.</description>
 			</add-channel>
 			<add-channel id="messages-unread">
 				<type>schulmanager:count</type>
