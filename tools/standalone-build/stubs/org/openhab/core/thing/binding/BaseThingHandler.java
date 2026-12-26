@@ -7,6 +7,6 @@ public abstract class BaseThingHandler implements ThingHandler {
  protected <T> T getConfigAs(Class<T> c){return null;}
  protected void updateState(String c, State s){} protected void updateState(ChannelUID c, State s){}
  protected void triggerChannel(String c, String e){}
- protected void updateStatus(ThingStatus s, ThingStatusDetail d, String m){} protected void updateStatus(ThingStatus s, ThingStatusDetail d){} protected void updateStatus(ThingStatus s){}
+ protected void updateStatus(ThingStatusDetail d, String m){} protected void updateStatus(ThingStatusDetail d){} protected void updateStatus(ThingStatus s, String m){} protected void updateStatus(ThingStatus s){}
  protected void updateProperty(String n, String v){} protected void updateProperties(java.util.Map<String,String> p){}
  protected Bridge getBridge(){return null;} protected boolean isLinked(String c){return false;} }

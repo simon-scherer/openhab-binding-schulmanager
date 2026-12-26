@@ -65,10 +65,10 @@ public class SchulmanagerHandlerFactory extends BaseThingHandlerFactory {
     protected @Nullable ThingHandler createHandler(Thing thing) {
         ThingTypeUID type = thing.getThingTypeUID();
         if (THING_TYPE_ACCOUNT.equals(type)) {
-            return new SchulmanagerAccountHandler((Bridge) thing, httpClient, timeZoneProvider::getTimeZone);
+            return new SchulmanagerAccountHandler((Bridge) thing, httpClient, timeZoneProvider);
         }
         if (THING_TYPE_STUDENT.equals(type)) {
-            return new SchulmanagerStudentHandler(thing, timeZoneProvider::getTimeZone);
+            return new SchulmanagerStudentHandler(thing, timeZoneProvider);
         }
         return null;
     }

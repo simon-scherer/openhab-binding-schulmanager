@@ -10,6 +10,7 @@ The bundle already follows the layout of openhab-addons and builds there with al
       properties in `camelCase` (binding 2.0.0, with update instructions in `OH-INF/update` for managed things).
 - [x] JavaDoc for all classes and all non-private constants, fields and methods.
 - [x] README checked with the markdownlint rules of openHAB (`.markdownlint.yaml`, also in the build).
+- [x] Tests of the HTTP communication (`SchulmanagerClientTest`) with the Jetty 12 client of openHAB 5.3.
 - [ ] Unit tests for the parsers (`DataParser`, `Letters`, `WidgetJson`) with anonymized sample responses.
 - [ ] Decide on the text channels: German content is fine for a German-only service, but discuss it in the PR.
 - [ ] Generate the i18n file with `mvn i18n:generate-default-translations` and check it against

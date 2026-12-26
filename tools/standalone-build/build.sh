@@ -4,7 +4,7 @@
 # The regular build is the Maven build inside openhab-addons (see .github/workflows/build.yml).
 #
 # Requirements: JDK 21 and these jars in lib/ (or set the variables):
-#   gson.jar, slf4j-api.jar and Jetty 9.4 jetty-client.jar, jetty-http.jar, jetty-io.jar, jetty-util.jar
+#   gson.jar, slf4j-api.jar and Jetty 12.1 jetty-client.jar, jetty-http.jar, jetty-io.jar, jetty-util.jar
 #   (all of them are in an openHAB installation under runtime/system).
 set -e
 cd "$(dirname "$0")"

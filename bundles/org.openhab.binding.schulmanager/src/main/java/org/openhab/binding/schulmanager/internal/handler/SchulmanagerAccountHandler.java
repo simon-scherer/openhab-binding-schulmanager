@@ -27,7 +27,6 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
@@ -45,6 +44,7 @@ import org.openhab.binding.schulmanager.internal.model.Exam;
 import org.openhab.binding.schulmanager.internal.model.Homework;
 import org.openhab.binding.schulmanager.internal.model.Letters;
 import org.openhab.binding.schulmanager.internal.model.SubjectNames;
+import org.openhab.core.i18n.TimeZoneProvider;
 import org.openhab.core.library.types.DateTimeType;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.StringType;
@@ -77,7 +77,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     private final Logger logger = LoggerFactory.getLogger(SchulmanagerAccountHandler.class);
     private final HttpClient http;
-    private final Supplier<ZoneId> zone;
+    private final TimeZoneProvider timeZoneProvider;
 
     private AccountConfiguration config = new AccountConfiguration();
     private SubjectNames subjectNames = SubjectNames.NONE;
@@ -100,12 +100,12 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     /**
      * @param bridge the bridge thing
      * @param http shared HTTP client
-     * @param zone time zone of the openHAB installation
+     * @param timeZoneProvider source of the time zone of the openHAB installation
      */
-    public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, Supplier<ZoneId> zone) {
+    public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, TimeZoneProvider timeZoneProvider) {
         super(bridge);
         this.http = http;
-        this.zone = zone;
+        this.timeZoneProvider = timeZoneProvider;
     }
 
     // ================================================================== lifecycle
@@ -114,7 +114,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     public void initialize() {
         AccountConfiguration config = getConfigAs(AccountConfiguration.class);
         if (config.username.isBlank() || config.password.isEmpty()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.credentials-missing");
             return;
         }
@@ -188,15 +188,15 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         try {
             connect();
         } catch (TwoFactorRequiredException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                     "email".equals(e.getMethod()) ? "@text/offline.conf-error.two-factor-email"
                             : "@text/offline.conf-error.two-factor-totp");
             return;
         } catch (AuthException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, e.getMessage());
             return;
         } catch (SchulmanagerException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, e.getMessage());
             // retry later
             connectJob = scheduler.schedule(this::connectAndStartPolling, 5, TimeUnit.MINUTES);
             return;
@@ -364,9 +364,9 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         }
         if (anyOk) {
             updateStatus(ThingStatus.ONLINE);
-            updateState(CH_LAST_UPDATE, new DateTimeType(ZonedDateTime.now(zone.get())));
+            updateState(CH_LAST_UPDATE, new DateTimeType(ZonedDateTime.now(timeZoneProvider.getTimeZone())));
         } else if (lastError != null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, lastError);
+            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, lastError);
         }
     }
 
@@ -421,7 +421,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     }
 
     private @Nullable String refreshLetterWidget() {
-        ZoneId z = zone.get();
+        ZoneId z = timeZoneProvider.getTimeZone();
         List<Letters.Letter> all = new ArrayList<>();
         Map<String, SchulmanagerClient> clientOfLetter = new HashMap<>();
         String error = null;
@@ -498,7 +498,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             handler.setUnknownStudent(known);
             return null;
         }
-        LocalDate today = LocalDate.now(zone.get());
+        LocalDate today = LocalDate.now(timeZoneProvider.getTimeZone());
         String error = null;
 
         Schedule schedule = null;
@@ -520,7 +520,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         List<Exam> exams = null;
         try {
             JsonElement[] r = client.fetchExams(info, today.minusDays(30), today.plusDays(config.examDaysAhead));
-            List<Exam> parsed = DataParser.parseExams(r[0], r[1], zone.get(), subjectNames, r[2], r[3]);
+            List<Exam> parsed = DataParser.parseExams(r[0], r[1], timeZoneProvider.getTimeZone(), subjectNames, r[2], r[3]);
             // organizers are teacher abbreviations ("Sn/Rd"): show them like the timetable, where known
             if (schedule != null) {
                 Map<String, String> teacherNames = schedule.teacherDisplayNames();

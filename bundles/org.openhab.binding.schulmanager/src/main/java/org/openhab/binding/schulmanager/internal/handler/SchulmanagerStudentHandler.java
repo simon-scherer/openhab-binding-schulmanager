@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
@@ -41,6 +40,7 @@ import org.openhab.binding.schulmanager.internal.model.Homework;
 import org.openhab.binding.schulmanager.internal.model.Lesson;
 import org.openhab.binding.schulmanager.internal.model.Period;
 import org.openhab.binding.schulmanager.internal.model.WidgetJson;
+import org.openhab.core.i18n.TimeZoneProvider;
 import org.openhab.core.library.types.DateTimeType;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.StringType;
@@ -68,7 +68,7 @@ import com.google.gson.JsonObject;
 @NonNullByDefault
 public class SchulmanagerStudentHandler extends BaseThingHandler {
 
-    private final Supplier<ZoneId> zone;
+    private final TimeZoneProvider timeZoneProvider;
 
     private String studentId = "";
     private @Nullable ScheduledFuture<?> tickJob;
@@ -85,11 +85,11 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
 
     /**
      * @param thing the student thing
-     * @param zone time zone of the openHAB installation
+     * @param timeZoneProvider source of the time zone of the openHAB installation
      */
-    public SchulmanagerStudentHandler(Thing thing, Supplier<ZoneId> zone) {
+    public SchulmanagerStudentHandler(Thing thing, TimeZoneProvider timeZoneProvider) {
         super(thing);
-        this.zone = zone;
+        this.timeZoneProvider = timeZoneProvider;
     }
 
     /** @return the configured Schulmanager ID of the student */
@@ -102,18 +102,18 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         StudentConfiguration cfg = getConfigAs(StudentConfiguration.class);
         studentId = cfg.studentId.trim();
         if (studentId.isEmpty()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.student-id-missing");
             return;
         }
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.bridge-missing");
             return;
         }
         if (bridge.getStatus() != ThingStatus.ONLINE) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.OFFLINE.BRIDGE_OFFLINE);
         } else {
             updateStatus(ThingStatus.UNKNOWN);
         }
@@ -133,7 +133,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
     @Override
     public void bridgeStatusChanged(ThingStatusInfo bridgeStatusInfo) {
         if (bridgeStatusInfo.getStatus() != ThingStatus.ONLINE) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.OFFLINE.BRIDGE_OFFLINE);
         } else if (getThing().getStatus() != ThingStatus.ONLINE) {
             updateStatus(ThingStatus.UNKNOWN);
             Bridge bridge = getBridge();
@@ -161,7 +161,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
      * @param knownIds the student IDs of the account
      */
     void setUnknownStudent(String knownIds) {
-        updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+        updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                 "@text/offline.conf-error.student-unknown [\"" + studentId + "\", \"" + knownIds + "\"]");
     }
 
@@ -190,13 +190,13 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
             homework = newHomework;
         }
         if (schedule == null && exams == null && homework == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, error);
+            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, error);
             return;
         }
-        updateStatus(ThingStatus.ONLINE, ThingStatusDetail.NONE, error);
+        updateStatus(ThingStatus.ONLINE, error);
         updateProperty("name", info.getName());
         updateState(GROUP_INFO + "#" + CH_INFO_SCHOOL, new StringType(info.schoolName));
-        updateState(GROUP_INFO + "#" + CH_INFO_LAST_UPDATE, new DateTimeType(ZonedDateTime.now(zone.get())));
+        updateState(GROUP_INFO + "#" + CH_INFO_LAST_UPDATE, new DateTimeType(ZonedDateTime.now(timeZoneProvider.getTimeZone())));
         publishAll();
     }
 
@@ -207,7 +207,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
     }
 
     private void publishAll() {
-        ZoneId z = zone.get();
+        ZoneId z = timeZoneProvider.getTimeZone();
         LocalDateTime now = LocalDateTime.now(z);
         Schedule schedule = this.schedule;
         List<Exam> exams = this.exams;
@@ -352,7 +352,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
     }
 
     private void detectScheduleChange(Schedule newSchedule) {
-        LocalDate today = LocalDate.now(zone.get());
+        LocalDate today = LocalDate.now(timeZoneProvider.getTimeZone());
         StringBuilder sig = new StringBuilder();
         for (Map.Entry<LocalDate, List<Lesson>> e : newSchedule.days.tailMap(today, true).entrySet()) {
             for (Lesson l : e.getValue()) {
