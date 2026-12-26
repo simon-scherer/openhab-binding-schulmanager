@@ -102,14 +102,12 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         StudentConfiguration cfg = getConfigAs(StudentConfiguration.class);
         studentId = cfg.studentId.trim();
         if (studentId.isEmpty()) {
-            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.student-id-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.student-id-missing");
             return;
         }
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.bridge-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.bridge-missing");
             return;
         }
         if (bridge.getStatus() != ThingStatus.ONLINE) {
@@ -196,7 +194,8 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         updateStatus(ThingStatus.ONLINE, error);
         updateProperty("name", info.getName());
         updateState(GROUP_INFO + "#" + CH_INFO_SCHOOL, new StringType(info.schoolName));
-        updateState(GROUP_INFO + "#" + CH_INFO_LAST_UPDATE, new DateTimeType(ZonedDateTime.now(timeZoneProvider.getTimeZone())));
+        updateState(GROUP_INFO + "#" + CH_INFO_LAST_UPDATE,
+                new DateTimeType(ZonedDateTime.now(timeZoneProvider.getTimeZone())));
         publishAll();
     }
 

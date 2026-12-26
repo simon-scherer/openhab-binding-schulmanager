@@ -114,8 +114,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     public void initialize() {
         AccountConfiguration config = getConfigAs(AccountConfiguration.class);
         if (config.username.isBlank() || config.password.isEmpty()) {
-            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.credentials-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.credentials-missing");
             return;
         }
         config.refreshInterval = Math.max(15, config.refreshInterval);
@@ -520,7 +519,8 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         List<Exam> exams = null;
         try {
             JsonElement[] r = client.fetchExams(info, today.minusDays(30), today.plusDays(config.examDaysAhead));
-            List<Exam> parsed = DataParser.parseExams(r[0], r[1], timeZoneProvider.getTimeZone(), subjectNames, r[2], r[3]);
+            List<Exam> parsed = DataParser.parseExams(r[0], r[1], timeZoneProvider.getTimeZone(), subjectNames, r[2],
+                    r[3]);
             // organizers are teacher abbreviations ("Sn/Rd"): show them like the timetable, where known
             if (schedule != null) {
                 Map<String, String> teacherNames = schedule.teacherDisplayNames();

@@ -92,6 +92,7 @@ jobs:
           jar=$(ls openhab-addons/bundles/$BUNDLE/target/$BUNDLE-*.jar | grep -v -e sources -e javadoc | head -1)
           bv=$(unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -n 's/^Bundle-Version: //p')
           echo "Bundle-Version in $jar: $bv"
+          unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -e ':a' -e 'N;$!ba' -e 's/\n //g' | sed -n 's/^Import-Package: //p' | sed 's/",/"\n/g' | grep -e jetty -e openhab
           test "$bv" = "$BINDING_VERSION" || { echo "::error::Bundle-Version $bv does not match binding version $BINDING_VERSION"; exit 1; }
 
       - name: Collect results
