@@ -12,9 +12,14 @@ Timetable with substitutions, exams, school events, homework and parent letters 
 
 ## Installation
 
-Requires openHAB 5.0 or newer (built against 5.2.5).
+The version of the binding depends on your openHAB version, because openHAB 5.3 replaced Jetty 9 with Jetty 12:
 
-1. Download `org.openhab.binding.schulmanager-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/latest).
+| openHAB       | Binding                                                                                                |
+|---------------|--------------------------------------------------------------------------------------------------------|
+| 5.3 or newer  | 3.x, [latest release](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/latest)   |
+| 5.0 to 5.2    | [2.0.0](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/tag/v2.0.0)             |
+
+1. Download `org.openhab.binding.schulmanager-<version>.jar` in the version for your openHAB from the table above.
 1. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
 1. Create the account bridge, either in the UI (Settings → Things → + → Schulmanager Online Binding) or with a `.things` file, see [examples/conf/things](examples/conf/things/schulmanager.things).
 1. When the bridge is online, its property `students` lists the IDs of your children. Add one `student` thing per child.
@@ -42,13 +47,13 @@ The regular build runs on GitHub Actions: it copies the bundle into a checkout o
 Locally the same works with:
 
 ```shell
-git clone --depth 1 --branch 5.2.5 https://github.com/openhab/openhab-addons
+git clone --depth 1 --branch 5.3.0 https://github.com/openhab/openhab-addons
 cp -r bundles/org.openhab.binding.schulmanager openhab-addons/bundles/
 # add <module>org.openhab.binding.schulmanager</module> to openhab-addons/bundles/pom.xml
 cd openhab-addons && mvn spotless:apply install -pl :org.openhab.binding.schulmanager
 ```
 
-Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain `javac` against API stubs (JDK 21; gson, slf4j-api and the Jetty 9.4 jars `jetty-client`, `jetty-http`, `jetty-io`, `jetty-util` from an openHAB installation in `tools/standalone-build/lib`).
+Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain `javac` against API stubs (JDK 21; gson, slf4j-api and the Jetty 12.1 jars `jetty-client`, `jetty-http`, `jetty-io`, `jetty-util` from an openHAB installation in `tools/standalone-build/lib`).
 
 ## Privacy
 

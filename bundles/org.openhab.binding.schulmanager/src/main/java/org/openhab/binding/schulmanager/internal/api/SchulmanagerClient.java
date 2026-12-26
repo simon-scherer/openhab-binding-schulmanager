@@ -28,12 +28,12 @@ import java.util.regex.Pattern;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.CompletableResponseListener;
+import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.HttpResponseException;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Request;
-import org.eclipse.jetty.client.util.FutureResponseListener;
-import org.eclipse.jetty.client.util.StringContentProvider;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.openhab.binding.schulmanager.internal.api.SchulmanagerException.AuthException;
@@ -696,12 +696,14 @@ public class SchulmanagerClient {
 
     private Response post(String url, JsonObject body, boolean auth) throws SchulmanagerException {
         Request req = http.newRequest(url).method(HttpMethod.POST).timeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .agent(USER_AGENT).header(HttpHeader.ACCEPT, "application/json, text/plain, */*")
-                .header(HttpHeader.ACCEPT_LANGUAGE, "de-DE,de;q=0.9").content(new StringContentProvider(
-                        "application/json;charset=UTF-8", body.toString(), StandardCharsets.UTF_8));
+                .agent(USER_AGENT)
+                .headers(h -> h.put(HttpHeader.ACCEPT, "application/json, text/plain, */*")
+                        .put(HttpHeader.ACCEPT_LANGUAGE, "de-DE,de;q=0.9"))
+                .body(new StringRequestContent("application/json;charset=UTF-8", body.toString(),
+                        StandardCharsets.UTF_8));
         String t = token;
         if (auth && t != null) {
-            req.header(HttpHeader.AUTHORIZATION, "Bearer " + t);
+            req.headers(h -> h.put(HttpHeader.AUTHORIZATION, "Bearer " + t));
         }
         return send(req);
     }
@@ -717,10 +719,9 @@ public class SchulmanagerClient {
     }
 
     private Response send(Request req) throws SchulmanagerException {
-        FutureResponseListener listener = new FutureResponseListener(req, MAX_RESPONSE_BYTES);
-        req.send(listener);
         try {
-            ContentResponse resp = listener.get(TIMEOUT_SECONDS + 5, TimeUnit.SECONDS);
+            ContentResponse resp = new CompletableResponseListener(req, MAX_RESPONSE_BYTES).send()
+                    .get(TIMEOUT_SECONDS + 5, TimeUnit.SECONDS);
             // Schulmanager answers in UTF-8, also where the content type names no charset
             return new Response(resp.getStatus(), new String(resp.getContent(), StandardCharsets.UTF_8));
         } catch (InterruptedException e) {

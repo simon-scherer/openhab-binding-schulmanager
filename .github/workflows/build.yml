@@ -11,7 +11,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'openhab-*']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 env:
-  OPENHAB_ADDONS_REF: '5.2.5'
+  OPENHAB_ADDONS_REF: '5.3.0'
   BUNDLE: org.openhab.binding.schulmanager
 
 jobs:
@@ -155,5 +155,5 @@ jobs:
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
           generate_release_notes: true
           body: |
-            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (works with openHAB 5.x).
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (requires openHAB 5.3 or newer; use version 2.0.0 for openHAB 5.0 to 5.2).
             Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.
