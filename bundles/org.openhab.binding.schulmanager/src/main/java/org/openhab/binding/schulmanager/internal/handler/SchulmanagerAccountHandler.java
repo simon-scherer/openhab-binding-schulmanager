@@ -74,9 +74,18 @@ import com.google.gson.JsonObject;
 public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     private static final long MIN_MANUAL_REFRESH_GAP_MS = 2 * 60 * 1000L;
+    private static final long RETRY_DELAY_SECONDS = 5 * 60L;
+
+    /** Creates the client of one school account. */
+    @FunctionalInterface
+    interface ClientFactory {
+        SchulmanagerClient create(String username, String password, @Nullable Integer userId,
+                @Nullable JsonObject userDevice, @Nullable String twoFactorCode);
+    }
 
     private final Logger logger = LoggerFactory.getLogger(SchulmanagerAccountHandler.class);
-    private final HttpClient http;
+    private final ClientFactory clientFactory;
+    private final long retryDelaySeconds;
     private final Supplier<ZoneId> zone;
 
     private AccountConfiguration config = new AccountConfiguration();
@@ -97,14 +106,27 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     private @Nullable ScheduledFuture<?> connectJob;
     private volatile long lastRefresh;
 
+    /** Guards the start and stop of the jobs. */
+    private final Object jobLock = new Object();
+    /** Identifies the time between initialize and dispose; work of an earlier session must not have any effect. */
+    private volatile @Nullable Object session;
+
     /**
      * @param bridge the bridge thing
      * @param http shared HTTP client
      * @param zone time zone of the openHAB installation
      */
     public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, Supplier<ZoneId> zone) {
+        this(bridge, (username, password, userId, userDevice, twoFactorCode) -> new SchulmanagerClient(http, username,
+                password, null, userId, userDevice, twoFactorCode), zone, RETRY_DELAY_SECONDS);
+    }
+
+    /** With another source of clients and another delay after a failed login, for tests. */
+    SchulmanagerAccountHandler(Bridge bridge, ClientFactory clientFactory, Supplier<ZoneId> zone,
+            long retryDelaySeconds) {
         super(bridge);
-        this.http = http;
+        this.clientFactory = clientFactory;
+        this.retryDelaySeconds = retryDelaySeconds;
         this.zone = zone;
     }
 
@@ -125,15 +147,22 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         subjectNames = SubjectNames.parse(config.subjectNames);
         deviceStore = new DeviceStore(getThing().getUID().getAsString());
         updateStatus(ThingStatus.UNKNOWN);
-        connectJob = scheduler.schedule(this::connectAndStartPolling, 0, TimeUnit.SECONDS);
+        Object current = new Object();
+        synchronized (jobLock) {
+            session = current;
+            connectJob = scheduler.schedule(() -> connectAndStartPolling(current), 0, TimeUnit.SECONDS);
+        }
     }
 
     @Override
     public void dispose() {
-        cancel(connectJob);
-        cancel(pollJob);
-        connectJob = null;
-        pollJob = null;
+        synchronized (jobLock) {
+            session = null;
+            cancel(connectJob);
+            cancel(pollJob);
+            connectJob = null;
+            pollJob = null;
+        }
         synchronized (this) {
             clients.clear();
             clientByStudent.clear();
@@ -184,29 +213,55 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     // ================================================================== connect
 
-    private void connectAndStartPolling() {
+    private boolean isCurrent(Object session) {
+        return session.equals(this.session);
+    }
+
+    private void connectAndStartPolling(Object session) {
+        SchulmanagerException error = null;
         try {
-            connect();
-        } catch (TwoFactorRequiredException e) {
+            connect(session);
+        } catch (SchulmanagerException e) {
+            error = e;
+        }
+        if (!isCurrent(session)) {
+            logger.debug("Login result ignored, the thing was disposed meanwhile");
+            return;
+        }
+        if (error instanceof TwoFactorRequiredException e) {
             updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
                     "email".equals(e.getMethod()) ? "@text/offline.conf-error.two-factor-email"
                             : "@text/offline.conf-error.two-factor-totp");
             return;
-        } catch (AuthException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
+        }
+        if (error instanceof AuthException) {
+            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, error.getMessage());
             return;
-        } catch (SchulmanagerException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
-            // retry later
-            connectJob = scheduler.schedule(this::connectAndStartPolling, 5, TimeUnit.MINUTES);
+        }
+        if (error != null) {
+            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, error.getMessage());
+            synchronized (jobLock) {
+                if (isCurrent(session)) {
+                    connectJob = scheduler.schedule(() -> connectAndStartPolling(session), retryDelaySeconds,
+                            TimeUnit.SECONDS);
+                }
+            }
             return;
         }
         updateStatus(ThingStatus.ONLINE);
-        cancel(pollJob);
-        pollJob = scheduler.scheduleWithFixedDelay(this::poll, 2, config.refreshInterval * 60L, TimeUnit.SECONDS);
+        synchronized (jobLock) {
+            if (isCurrent(session)) {
+                cancel(pollJob);
+                pollJob = scheduler.scheduleWithFixedDelay(this::poll, 2, config.refreshInterval * 60L,
+                        TimeUnit.SECONDS);
+            }
+        }
     }
 
-    private synchronized void connect() throws SchulmanagerException {
+    private synchronized void connect(Object session) throws SchulmanagerException {
+        if (!isCurrent(session)) {
+            return;
+        }
         clients.clear();
         clientByStudent.clear();
         students.clear();
@@ -219,8 +274,8 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         String code = config.twoFactorCode.replaceAll("\\s", "");
         JsonObject probeDevice = devices.size() == 1 ? devices.get(0) : null;
         // The code is only used while no device is remembered; an old code left in the config is ignored
-        SchulmanagerClient probe = new SchulmanagerClient(http, config.username, config.password, null, null,
-                probeDevice, probeDevice == null && !code.isEmpty() ? code : null);
+        SchulmanagerClient probe = clientFactory.create(config.username, config.password, null, probeDevice,
+                probeDevice == null && !code.isEmpty() ? code : null);
         try {
             probe.login();
         } finally {
@@ -244,7 +299,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 String uidText = DataParser.str(acc, "id");
                 Integer uid = uidText.matches("\\d{1,9}") ? Integer.valueOf(uidText) : null;
                 JsonObject dev = deviceFor(uid);
-                SchulmanagerClient c = new SchulmanagerClient(http, config.username, config.password, null, uid, dev,
+                SchulmanagerClient c = clientFactory.create(config.username, config.password, uid, dev,
                         dev == null && !code.isEmpty() ? code : null);
                 try {
                     c.login();
@@ -343,6 +398,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     }
 
     private void poll() {
+        Object current = session;
+        if (current == null) {
+            return;
+        }
         lastRefresh = System.currentTimeMillis();
         boolean anyOk = false;
         String lastError = null;
@@ -356,7 +415,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 }
             }
         }
-        String err = refreshAccountCounters();
+        String err = refreshAccountCounters(current);
+        if (!isCurrent(current)) {
+            return;
+        }
         if (err == null) {
             anyOk = true;
         } else {
@@ -370,7 +432,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         }
     }
 
-    private @Nullable String refreshAccountCounters() {
+    private @Nullable String refreshAccountCounters(Object session) {
         int letters = 0;
         int messages = 0;
         List<String> letterTitles = new ArrayList<>();
@@ -402,6 +464,9 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 error = e.getMessage();
             }
         }
+        if (!isCurrent(session)) {
+            return error;
+        }
         if (lettersAvailable) {
             updateState(CH_LETTERS_UNREAD, new DecimalType(letters));
             updateState(CH_LETTERS_LIST, new StringType(String.join("\n", letterTitles)));
@@ -410,7 +475,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             updateState(CH_MESSAGES_UNREAD, new DecimalType(messages));
         }
         if (lettersAvailable && isLinked(CH_LETTERS_WIDGET)) {
-            String e = refreshLetterWidget();
+            String e = refreshLetterWidget(session);
             if (e != null) {
                 error = e;
             }
@@ -420,7 +485,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         return error;
     }
 
-    private @Nullable String refreshLetterWidget() {
+    private @Nullable String refreshLetterWidget(Object session) {
         ZoneId z = zone.get();
         List<Letters.Letter> all = new ArrayList<>();
         Map<String, SchulmanagerClient> clientOfLetter = new HashMap<>();
@@ -471,7 +536,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             }
         }
         String json = Letters.widget(shown, letterDetails, names, LocalDate.now(z)).toString();
-        if (!json.equals(lastLettersJson)) {
+        if (isCurrent(session) && !json.equals(lastLettersJson)) {
             lastLettersJson = json;
             updateState(CH_LETTERS_WIDGET, new StringType(json));
         }
@@ -485,6 +550,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
      */
     @Nullable
     String refreshStudent(SchulmanagerStudentHandler handler) {
+        Object current = session;
+        if (current == null) {
+            return null;
+        }
         String studentId = handler.getStudentId();
         SchulmanagerClient client;
         StudentInfo info;
@@ -546,6 +615,9 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
         if (error != null) {
             logger.debug("Schulmanager student {}: {}", studentId, error);
+        }
+        if (!isCurrent(current)) {
+            return null;
         }
         handler.updateData(info, schedule, exams, homework, error);
         return schedule == null && exams == null && homework == null ? error : null;

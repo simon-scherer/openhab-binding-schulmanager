@@ -72,6 +72,8 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
 
     private String studentId = "";
     private @Nullable ScheduledFuture<?> tickJob;
+    /** false before a successful initialize and after dispose: data of a running refresh is then ignored */
+    private volatile boolean active;
 
     private @Nullable StudentInfo info;
     private @Nullable Schedule schedule;
@@ -117,11 +119,13 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
         } else {
             updateStatus(ThingStatus.UNKNOWN);
         }
+        active = true;
         tickJob = scheduler.scheduleWithFixedDelay(this::tick, 60, 60, TimeUnit.SECONDS);
     }
 
     @Override
     public void dispose() {
+        active = false;
         ScheduledFuture<?> job = tickJob;
         if (job != null) {
             job.cancel(true);
@@ -161,6 +165,9 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
      * @param knownIds the student IDs of the account
      */
     void setUnknownStudent(String knownIds) {
+        if (!active) {
+            return;
+        }
         updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
                 "@text/offline.conf-error.student-unknown [\"" + studentId + "\", \"" + knownIds + "\"]");
     }
@@ -176,6 +183,9 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
      */
     synchronized void updateData(StudentInfo info, @Nullable Schedule newSchedule, @Nullable List<Exam> newExams,
             @Nullable List<Homework> newHomework, @Nullable String error) {
+        if (!active) {
+            return;
+        }
         this.info = info;
         if (newSchedule != null) {
             detectScheduleChange(newSchedule);
@@ -201,7 +211,7 @@ public class SchulmanagerStudentHandler extends BaseThingHandler {
     }
 
     private synchronized void tick() {
-        if (info != null) {
+        if (active && info != null) {
             publishAll();
         }
     }

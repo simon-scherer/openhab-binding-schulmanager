@@ -11,7 +11,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'openhab-*']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 env:
-  OPENHAB_ADDONS_REF: '5.2.5'
+  OPENHAB_ADDONS_REF: '5.3.0'
   BUNDLE: org.openhab.binding.schulmanager
 
 jobs:
@@ -92,6 +92,7 @@ jobs:
           jar=$(ls openhab-addons/bundles/$BUNDLE/target/$BUNDLE-*.jar | grep -v -e sources -e javadoc | head -1)
           bv=$(unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -n 's/^Bundle-Version: //p')
           echo "Bundle-Version in $jar: $bv"
+          unzip -p "$jar" META-INF/MANIFEST.MF | tr -d '\r' | sed -e ':a' -e 'N;$!ba' -e 's/\n //g' | sed -n 's/^Import-Package: //p' | sed 's/",/"\n/g' | grep -e jetty -e openhab
           test "$bv" = "$BINDING_VERSION" || { echo "::error::Bundle-Version $bv does not match binding version $BINDING_VERSION"; exit 1; }
 
       - name: Collect results
@@ -155,5 +156,5 @@ jobs:
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
           generate_release_notes: true
           body: |
-            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (works with openHAB 5.x).
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (requires openHAB 5.3 or newer; use version 2.0.0 for openHAB 5.0 to 5.2).
             Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.
