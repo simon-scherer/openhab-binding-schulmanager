@@ -106,6 +106,11 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     private @Nullable ScheduledFuture<?> connectJob;
     private volatile long lastRefresh;
 
+    /** Guards the start and stop of the jobs. */
+    private final Object jobLock = new Object();
+    /** Identifies the time between initialize and dispose; work of an earlier session must not have any effect. */
+    private volatile @Nullable Object session;
+
     /**
      * @param bridge the bridge thing
      * @param http shared HTTP client
@@ -141,15 +146,22 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         subjectNames = SubjectNames.parse(config.subjectNames);
         deviceStore = new DeviceStore(getThing().getUID().getAsString());
         updateStatus(ThingStatus.UNKNOWN);
-        connectJob = scheduler.schedule(this::connectAndStartPolling, 0, TimeUnit.SECONDS);
+        Object current = new Object();
+        synchronized (jobLock) {
+            session = current;
+            connectJob = scheduler.schedule(() -> connectAndStartPolling(current), 0, TimeUnit.SECONDS);
+        }
     }
 
     @Override
     public void dispose() {
-        cancel(connectJob);
-        cancel(pollJob);
-        connectJob = null;
-        pollJob = null;
+        synchronized (jobLock) {
+            session = null;
+            cancel(connectJob);
+            cancel(pollJob);
+            connectJob = null;
+            pollJob = null;
+        }
         synchronized (this) {
             clients.clear();
             clientByStudent.clear();
@@ -200,29 +212,55 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     // ================================================================== connect
 
-    private void connectAndStartPolling() {
+    private boolean isCurrent(Object session) {
+        return session.equals(this.session);
+    }
+
+    private void connectAndStartPolling(Object session) {
+        SchulmanagerException error = null;
         try {
-            connect();
-        } catch (TwoFactorRequiredException e) {
+            connect(session);
+        } catch (SchulmanagerException e) {
+            error = e;
+        }
+        if (!isCurrent(session)) {
+            logger.debug("Login result ignored, the thing was disposed meanwhile");
+            return;
+        }
+        if (error instanceof TwoFactorRequiredException e) {
             updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
                     "email".equals(e.getMethod()) ? "@text/offline.conf-error.two-factor-email"
                             : "@text/offline.conf-error.two-factor-totp");
             return;
-        } catch (AuthException e) {
-            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, e.getMessage());
+        }
+        if (error instanceof AuthException) {
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, error.getMessage());
             return;
-        } catch (SchulmanagerException e) {
-            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, e.getMessage());
-            // retry later
-            connectJob = scheduler.schedule(this::connectAndStartPolling, retryDelaySeconds, TimeUnit.SECONDS);
+        }
+        if (error != null) {
+            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, error.getMessage());
+            synchronized (jobLock) {
+                if (isCurrent(session)) {
+                    connectJob = scheduler.schedule(() -> connectAndStartPolling(session), retryDelaySeconds,
+                            TimeUnit.SECONDS);
+                }
+            }
             return;
         }
         updateStatus(ThingStatus.ONLINE);
-        cancel(pollJob);
-        pollJob = scheduler.scheduleWithFixedDelay(this::poll, 2, config.refreshInterval * 60L, TimeUnit.SECONDS);
+        synchronized (jobLock) {
+            if (isCurrent(session)) {
+                cancel(pollJob);
+                pollJob = scheduler.scheduleWithFixedDelay(this::poll, 2, config.refreshInterval * 60L,
+                        TimeUnit.SECONDS);
+            }
+        }
     }
 
-    private synchronized void connect() throws SchulmanagerException {
+    private synchronized void connect(Object session) throws SchulmanagerException {
+        if (!isCurrent(session)) {
+            return;
+        }
         clients.clear();
         clientByStudent.clear();
         students.clear();
@@ -359,6 +397,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
     }
 
     private void poll() {
+        Object current = session;
+        if (current == null) {
+            return;
+        }
         lastRefresh = System.currentTimeMillis();
         boolean anyOk = false;
         String lastError = null;
@@ -372,7 +414,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 }
             }
         }
-        String err = refreshAccountCounters();
+        String err = refreshAccountCounters(current);
+        if (!isCurrent(current)) {
+            return;
+        }
         if (err == null) {
             anyOk = true;
         } else {
@@ -386,7 +431,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         }
     }
 
-    private @Nullable String refreshAccountCounters() {
+    private @Nullable String refreshAccountCounters(Object session) {
         int letters = 0;
         int messages = 0;
         List<String> letterTitles = new ArrayList<>();
@@ -418,6 +463,9 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 error = e.getMessage();
             }
         }
+        if (!isCurrent(session)) {
+            return error;
+        }
         if (lettersAvailable) {
             updateState(CH_LETTERS_UNREAD, new DecimalType(letters));
             updateState(CH_LETTERS_LIST, new StringType(String.join("\n", letterTitles)));
@@ -426,7 +474,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             updateState(CH_MESSAGES_UNREAD, new DecimalType(messages));
         }
         if (lettersAvailable && isLinked(CH_LETTERS_WIDGET)) {
-            String e = refreshLetterWidget();
+            String e = refreshLetterWidget(session);
             if (e != null) {
                 error = e;
             }
@@ -436,7 +484,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         return error;
     }
 
-    private @Nullable String refreshLetterWidget() {
+    private @Nullable String refreshLetterWidget(Object session) {
         ZoneId z = timeZoneProvider.getTimeZone();
         List<Letters.Letter> all = new ArrayList<>();
         Map<String, SchulmanagerClient> clientOfLetter = new HashMap<>();
@@ -487,7 +535,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             }
         }
         String json = Letters.widget(shown, letterDetails, names, LocalDate.now(z)).toString();
-        if (!json.equals(lastLettersJson)) {
+        if (isCurrent(session) && !json.equals(lastLettersJson)) {
             lastLettersJson = json;
             updateState(CH_LETTERS_WIDGET, new StringType(json));
         }
@@ -501,6 +549,10 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
      */
     @Nullable
     String refreshStudent(SchulmanagerStudentHandler handler) {
+        Object current = session;
+        if (current == null) {
+            return null;
+        }
         String studentId = handler.getStudentId();
         SchulmanagerClient client;
         StudentInfo info;
@@ -563,6 +615,9 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
         if (error != null) {
             logger.debug("Schulmanager student {}: {}", studentId, error);
+        }
+        if (!isCurrent(current)) {
+            return null;
         }
         handler.updateData(info, schedule, exams, homework, error);
         return schedule == null && exams == null && homework == null ? error : null;

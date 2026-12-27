@@ -80,9 +80,8 @@ public class SchulmanagerAccountHandlerTest {
         handler.initialize();
 
         assertTrue(logins.tryAcquire(2, WAIT_SECONDS, TimeUnit.SECONDS));
-        verify(callback, atLeastOnce()).statusUpdated(eq(bridge),
-                argThat(s -> s.getStatus() == ThingStatus.OFFLINE
-                        && s.getStatusDetail() == ThingStatusDetail.COMMUNICATION_ERROR));
+        verify(callback, atLeastOnce()).statusUpdated(eq(bridge), argThat(s -> s.getStatus() == ThingStatus.OFFLINE
+                && s.getStatusDetail() == ThingStatusDetail.COMMUNICATION_ERROR));
     }
 
     @Test
