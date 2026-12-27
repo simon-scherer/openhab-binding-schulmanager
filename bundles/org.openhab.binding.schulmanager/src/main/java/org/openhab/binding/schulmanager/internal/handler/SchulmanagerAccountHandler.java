@@ -74,9 +74,18 @@ import com.google.gson.JsonObject;
 public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     private static final long MIN_MANUAL_REFRESH_GAP_MS = 2 * 60 * 1000L;
+    private static final long RETRY_DELAY_SECONDS = 5 * 60L;
+
+    /** Creates the client of one school account. */
+    @FunctionalInterface
+    interface ClientFactory {
+        SchulmanagerClient create(String username, String password, @Nullable Integer userId,
+                @Nullable JsonObject userDevice, @Nullable String twoFactorCode);
+    }
 
     private final Logger logger = LoggerFactory.getLogger(SchulmanagerAccountHandler.class);
-    private final HttpClient http;
+    private final ClientFactory clientFactory;
+    private final long retryDelaySeconds;
     private final TimeZoneProvider timeZoneProvider;
 
     private AccountConfiguration config = new AccountConfiguration();
@@ -103,8 +112,16 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
      * @param timeZoneProvider source of the time zone of the openHAB installation
      */
     public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, TimeZoneProvider timeZoneProvider) {
+        this(bridge, (username, password, userId, userDevice, twoFactorCode) -> new SchulmanagerClient(http, username,
+                password, null, userId, userDevice, twoFactorCode), timeZoneProvider, RETRY_DELAY_SECONDS);
+    }
+
+    /** With another source of clients and another delay after a failed login, for tests. */
+    SchulmanagerAccountHandler(Bridge bridge, ClientFactory clientFactory, TimeZoneProvider timeZoneProvider,
+            long retryDelaySeconds) {
         super(bridge);
-        this.http = http;
+        this.clientFactory = clientFactory;
+        this.retryDelaySeconds = retryDelaySeconds;
         this.timeZoneProvider = timeZoneProvider;
     }
 
@@ -197,7 +214,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         } catch (SchulmanagerException e) {
             updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, e.getMessage());
             // retry later
-            connectJob = scheduler.schedule(this::connectAndStartPolling, 5, TimeUnit.MINUTES);
+            connectJob = scheduler.schedule(this::connectAndStartPolling, retryDelaySeconds, TimeUnit.SECONDS);
             return;
         }
         updateStatus(ThingStatus.ONLINE);
@@ -218,8 +235,8 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         String code = config.twoFactorCode.replaceAll("\\s", "");
         JsonObject probeDevice = devices.size() == 1 ? devices.get(0) : null;
         // The code is only used while no device is remembered; an old code left in the config is ignored
-        SchulmanagerClient probe = new SchulmanagerClient(http, config.username, config.password, null, null,
-                probeDevice, probeDevice == null && !code.isEmpty() ? code : null);
+        SchulmanagerClient probe = clientFactory.create(config.username, config.password, null, probeDevice,
+                probeDevice == null && !code.isEmpty() ? code : null);
         try {
             probe.login();
         } finally {
@@ -243,7 +260,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 String uidText = DataParser.str(acc, "id");
                 Integer uid = uidText.matches("\\d{1,9}") ? Integer.valueOf(uidText) : null;
                 JsonObject dev = deviceFor(uid);
-                SchulmanagerClient c = new SchulmanagerClient(http, config.username, config.password, null, uid, dev,
+                SchulmanagerClient c = clientFactory.create(config.username, config.password, uid, dev,
                         dev == null && !code.isEmpty() ? code : null);
                 try {
                     c.login();
