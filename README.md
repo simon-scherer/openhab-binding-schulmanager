@@ -12,9 +12,9 @@ Timetable with substitutions, exams, school events, homework and parent letters 
 
 ## Installation
 
-Requires openHAB 5.0 or newer (built against 5.2.5).
+This branch (version 2.x) is for openHAB 5.0 to 5.2 (built against 5.2.5). For openHAB 5.3 or newer use version 3.x.
 
-1. Download `org.openhab.binding.schulmanager-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/latest).
+1. Download `org.openhab.binding.schulmanager-<version>.jar` from the newest 2.x version of the [releases](https://github.com/simon-scherer/openhab-binding-schulmanager/releases).
 1. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
 1. Create the account bridge, either in the UI (Settings → Things → + → Schulmanager Online Binding) or with a `.things` file, see [examples/conf/things](examples/conf/things/schulmanager.things).
 1. When the bridge is online, its property `students` lists the IDs of your children. Add one `student` thing per child.

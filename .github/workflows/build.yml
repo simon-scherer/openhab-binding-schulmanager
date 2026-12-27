@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 env:
-  OPENHAB_ADDONS_REF: '5.3.0'
+  OPENHAB_ADDONS_REF: '5.2.5'
   BUNDLE: org.openhab.binding.schulmanager
 
 jobs:
@@ -155,6 +155,7 @@ jobs:
           files: out/*.jar
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
           generate_release_notes: true
+          make_latest: 'false'
           body: |
-            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (requires openHAB 5.3 or newer; use version 2.0.0 for openHAB 5.0 to 5.2).
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (for openHAB 5.0 to 5.2; use version 3.x for openHAB 5.3 or newer).
             Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.
