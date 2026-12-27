@@ -48,6 +48,7 @@ import org.openhab.core.i18n.TimeZoneProvider;
 import org.openhab.core.library.types.DateTimeType;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.StringType;
+import org.openhab.core.storage.Storage;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
@@ -85,12 +86,12 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
 
     private final Logger logger = LoggerFactory.getLogger(SchulmanagerAccountHandler.class);
     private final ClientFactory clientFactory;
+    private final DeviceStore deviceStore;
     private final long retryDelaySeconds;
     private final TimeZoneProvider timeZoneProvider;
 
     private AccountConfiguration config = new AccountConfiguration();
     private SubjectNames subjectNames = SubjectNames.NONE;
-    private @Nullable DeviceStore deviceStore;
     private final List<JsonObject> devices = new ArrayList<>();
     /** One client per school account. */
     private final List<SchulmanagerClient> clients = new ArrayList<>();
@@ -115,17 +116,21 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
      * @param bridge the bridge thing
      * @param http shared HTTP client
      * @param timeZoneProvider source of the time zone of the openHAB installation
+     * @param storage storage of the binding
      */
-    public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, TimeZoneProvider timeZoneProvider) {
+    public SchulmanagerAccountHandler(Bridge bridge, HttpClient http, TimeZoneProvider timeZoneProvider,
+            Storage<String> storage) {
         this(bridge, (username, password, userId, userDevice, twoFactorCode) -> new SchulmanagerClient(http, username,
-                password, null, userId, userDevice, twoFactorCode), timeZoneProvider, RETRY_DELAY_SECONDS);
+                password, null, userId, userDevice, twoFactorCode), timeZoneProvider,
+                new DeviceStore(storage, bridge.getUID().getAsString()), RETRY_DELAY_SECONDS);
     }
 
     /** With another source of clients and another delay after a failed login, for tests. */
     SchulmanagerAccountHandler(Bridge bridge, ClientFactory clientFactory, TimeZoneProvider timeZoneProvider,
-            long retryDelaySeconds) {
+            DeviceStore deviceStore, long retryDelaySeconds) {
         super(bridge);
         this.clientFactory = clientFactory;
+        this.deviceStore = deviceStore;
         this.retryDelaySeconds = retryDelaySeconds;
         this.timeZoneProvider = timeZoneProvider;
     }
@@ -144,7 +149,6 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         config.examDaysAhead = Math.min(365, Math.max(7, config.examDaysAhead));
         this.config = config;
         subjectNames = SubjectNames.parse(config.subjectNames);
-        deviceStore = new DeviceStore(getThing().getUID().getAsString());
         updateStatus(ThingStatus.UNKNOWN);
         Object current = new Object();
         synchronized (jobLock) {
@@ -181,10 +185,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                     logger.debug("Remembered device not removed: {}", e.getMessage());
                 }
             }
-            DeviceStore store = deviceStore;
-            if (store != null) {
-                store.delete();
-            }
+            deviceStore.delete();
             updateStatus(ThingStatus.REMOVED);
         });
     }
@@ -265,10 +266,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
         clientByStudent.clear();
         students.clear();
         devices.clear();
-        DeviceStore store = deviceStore;
-        if (store != null) {
-            devices.addAll(store.load());
-        }
+        devices.addAll(deviceStore.load());
 
         String code = config.twoFactorCode.replaceAll("\\s", "");
         JsonObject probeDevice = devices.size() == 1 ? devices.get(0) : null;
@@ -327,9 +325,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
                 throw firstError != null ? firstError : new SchulmanagerException("No school reachable");
             }
         }
-        if (store != null) {
-            store.save(devices);
-        }
+        deviceStore.save(devices);
 
         Map<String, String> props = new LinkedHashMap<>();
         StringBuilder overview = new StringBuilder();
@@ -379,10 +375,7 @@ public class SchulmanagerAccountHandler extends BaseBridgeHandler {
             devices.add(current);
             logger.info("Device for the two-factor login remembered, the code is no longer needed");
         }
-        DeviceStore store = deviceStore;
-        if (store != null) {
-            store.save(devices);
-        }
+        deviceStore.save(devices);
     }
 
     // ================================================================== polling

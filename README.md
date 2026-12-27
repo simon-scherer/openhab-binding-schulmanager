@@ -58,7 +58,7 @@ Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain 
 ## Privacy
 
 The binding only reads data. It never confirms, answers or deletes anything in Schulmanager.
-Credentials stay in your openHAB configuration; a remembered two-factor device is stored in `$OPENHAB_USERDATA/schulmanager`.
+Credentials stay in your openHAB configuration; a remembered two-factor device is stored in the openHAB storage (`$OPENHAB_USERDATA/jsondb`).
 Please remove personal data (names, IDs, letter texts) from logs before posting them in issues.
 
 ## License

@@ -55,7 +55,7 @@ public class SchulmanagerAccountHandlerTest {
 
     private final SchulmanagerAccountHandler handler = new SchulmanagerAccountHandler(bridge,
             (username, password, userId, userDevice, twoFactorCode) -> client, () -> ZoneId.of("Europe/Berlin"),
-            RETRY_SECONDS);
+            mock(DeviceStore.class), RETRY_SECONDS);
 
     @BeforeEach
     public void setUp() {
