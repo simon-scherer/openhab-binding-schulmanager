@@ -17,7 +17,7 @@ The version of the binding depends on your openHAB version, because openHAB 5.3 
 | openHAB       | Binding                                                                                                |
 |---------------|--------------------------------------------------------------------------------------------------------|
 | 5.3 or newer  | 3.x, [latest release](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/latest)   |
-| 5.0 to 5.2    | [2.0.0](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/tag/v2.0.0)             |
+| 5.0 to 5.2    | [2.0.1](https://github.com/simon-scherer/openhab-binding-schulmanager/releases/tag/v2.0.1)             |
 
 1. Download `org.openhab.binding.schulmanager-<version>.jar` in the version for your openHAB from the table above.
 1. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
@@ -58,7 +58,7 @@ Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain 
 ## Privacy
 
 The binding only reads data. It never confirms, answers or deletes anything in Schulmanager.
-Credentials stay in your openHAB configuration; a remembered two-factor device is stored in `$OPENHAB_USERDATA/schulmanager`.
+Credentials stay in your openHAB configuration; a remembered two-factor device is stored in the openHAB storage (`$OPENHAB_USERDATA/jsondb`).
 Please remove personal data (names, IDs, letter texts) from logs before posting them in issues.
 
 ## License

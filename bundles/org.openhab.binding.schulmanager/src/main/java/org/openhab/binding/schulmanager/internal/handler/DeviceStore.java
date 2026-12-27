@@ -16,23 +16,25 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.core.OpenHAB;
+import org.openhab.core.storage.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * Keeps the remembered two-factor devices of an account in $OPENHAB_USERDATA/schulmanager, so they survive
- * restarts also for things defined in .things files (whose configuration the binding cannot change).
+ * Keeps the remembered two-factor devices of an account in the storage of openHAB, so they survive restarts also for
+ * things defined in .things files (whose configuration the binding cannot change).
+ * Up to version 3.0.0 they were kept in a file in $OPENHAB_USERDATA/schulmanager, which is taken over once.
  *
  * @author Simon Scherer - Initial contribution
  */
@@ -40,33 +42,39 @@ import com.google.gson.JsonParser;
 public class DeviceStore {
 
     private final Logger logger = LoggerFactory.getLogger(DeviceStore.class);
-    private final Path file;
+    private final Storage<String> storage;
+    private final String key;
+    private final Path legacyFile;
 
-    /** @param thingUid UID of the bridge, names the file in $OPENHAB_USERDATA/schulmanager */
-    public DeviceStore(String thingUid) {
-        this.file = Path.of(OpenHAB.getUserDataFolder(), "schulmanager",
-                thingUid.replaceAll("[^A-Za-z0-9_.-]", "_") + ".json");
+    /**
+     * @param storage storage of the binding
+     * @param thingUid UID of the bridge, the key in the storage
+     */
+    public DeviceStore(Storage<String> storage, String thingUid) {
+        this(storage, thingUid, Path.of(OpenHAB.getUserDataFolder(), "schulmanager"));
     }
 
-    /** @return the remembered devices, an empty list if there is no or no readable file */
+    /** With another folder of the former files, for tests. */
+    DeviceStore(Storage<String> storage, String thingUid, Path legacyFolder) {
+        this.storage = storage;
+        this.key = thingUid;
+        this.legacyFile = legacyFolder.resolve(thingUid.replaceAll("[^A-Za-z0-9_.-]", "_") + ".json");
+    }
+
+    /** @return the remembered devices, an empty list if there are none */
     public synchronized List<JsonObject> load() {
-        List<JsonObject> list = new ArrayList<>();
-        if (!Files.exists(file)) {
-            return list;
+        String stored = storage.get(key);
+        if (stored != null) {
+            // the storage writes with a delay, so the former file is deleted only when the entry was read back
+            deleteLegacyFile();
+            return parse(stored);
         }
-        try {
-            JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-            if (root.isJsonObject() && root.getAsJsonObject().has("devices")) {
-                for (JsonElement e : root.getAsJsonObject().getAsJsonArray("devices")) {
-                    if (e.isJsonObject()) {
-                        list.add(e.getAsJsonObject());
-                    }
-                }
-            }
-        } catch (IOException | RuntimeException e) {
-            logger.warn("Cannot read the remembered two-factor devices ({}): {}", file, e.getMessage());
+        List<JsonObject> devices = loadLegacyFile();
+        if (!devices.isEmpty()) {
+            save(devices);
+            logger.debug("Remembered two-factor devices taken over from {}", legacyFile);
         }
-        return list;
+        return devices;
     }
 
     /**
@@ -75,29 +83,55 @@ public class DeviceStore {
      * @param devices the devices, one per school account
      */
     public synchronized void save(List<JsonObject> devices) {
-        JsonObject root = new JsonObject();
-        JsonArray arr = new JsonArray();
-        devices.forEach(arr::add);
-        root.add("devices", arr);
+        JsonArray array = new JsonArray();
+        devices.forEach(array::add);
+        storage.put(key, array.toString());
+    }
+
+    /** Deletes the remembered devices, used when the bridge is removed. */
+    public synchronized void delete() {
+        storage.remove(key);
+        deleteLegacyFile();
+    }
+
+    private List<JsonObject> parse(String json) {
+        List<JsonObject> devices = new ArrayList<>();
         try {
-            Path dir = file.getParent();
-            if (dir != null) {
-                Files.createDirectories(dir);
+            JsonElement root = JsonParser.parseString(json);
+            // the former file wrapped the list in an object
+            JsonElement list = root.isJsonObject() ? root.getAsJsonObject().get("devices") : root;
+            if (list != null && list.isJsonArray()) {
+                for (JsonElement e : list.getAsJsonArray()) {
+                    if (e.isJsonObject()) {
+                        devices.add(e.getAsJsonObject());
+                    }
+                }
             }
-            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-            Files.writeString(tmp, root.toString(), StandardCharsets.UTF_8);
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (JsonParseException e) {
+            logger.warn("Cannot read the remembered two-factor devices of {}", key);
+        }
+        return devices;
+    }
+
+    private List<JsonObject> loadLegacyFile() {
+        if (!Files.exists(legacyFile)) {
+            return new ArrayList<>();
+        }
+        try {
+            return parse(Files.readString(legacyFile, StandardCharsets.UTF_8));
         } catch (IOException e) {
-            logger.warn("Cannot save the remembered two-factor device ({}): {}", file, e.getMessage());
+            logger.warn("Cannot read the remembered two-factor devices ({}): {}", legacyFile, e.getMessage());
+            return new ArrayList<>();
         }
     }
 
-    /** Deletes the file, used when the bridge is removed. */
-    public synchronized void delete() {
+    private void deleteLegacyFile() {
         try {
-            Files.deleteIfExists(file);
+            if (Files.deleteIfExists(legacyFile)) {
+                logger.debug("Deleted {}, its content is in the openHAB storage", legacyFile);
+            }
         } catch (IOException e) {
-            logger.debug("Cannot delete {}: {}", file, e.getMessage());
+            logger.debug("Cannot delete {}: {}", legacyFile, e.getMessage());
         }
     }
 }

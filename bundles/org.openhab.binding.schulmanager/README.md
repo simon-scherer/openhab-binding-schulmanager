@@ -47,7 +47,7 @@ Use this ID as `studentId` of the `student` thing.
 
 If two-factor login is enabled for the account, the bridge goes offline with a message asking for the code.
 Enter the current code of the authenticator app (or the code from the e-mail) as `twoFactorCode` and save.
-Like the Schulmanager app, the binding then registers a remembered device and stores it in `$OPENHAB_USERDATA/schulmanager`, so the code is not needed again.
+Like the Schulmanager app, the binding then registers a remembered device and stores it in the openHAB storage (`$OPENHAB_USERDATA/jsondb`), so the code is not needed again.
 The old code can stay in the configuration; it is ignored as long as the device is remembered.
 When the bridge is removed, the remembered device is removed from the account as well.
 
